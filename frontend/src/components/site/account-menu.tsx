@@ -146,7 +146,7 @@ export function AccountChip() {
     return (
       <Link
         href="/login"
-        className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-[13px] bg-white/35 text-sm font-bold text-brand-ink transition hover:bg-white/50 min-[420px]:px-3.5 dark:bg-white/10 dark:text-brand-cream"
+        className="inline-flex h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-[13px] bg-white/35 text-sm font-bold text-brand-ink transition hover:bg-white/50 min-[420px]:px-3.5 dark:bg-white/10 dark:text-brand-cream"
       >
         <UserRoundIcon className="size-5 min-[420px]:hidden" aria-hidden="true" />
         <span className="sr-only min-[420px]:not-sr-only">Sign in</span>
@@ -157,7 +157,7 @@ export function AccountChip() {
   return (
     <Link
       href="/profile"
-      className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[13px] bg-white/35 pl-1.5 pr-3 text-sm font-extrabold tabular-nums text-brand-ink transition hover:bg-white/50 dark:bg-white/10 dark:text-brand-cream"
+      className="inline-flex h-[40px] shrink-0 items-center gap-1.5 rounded-[13px] bg-white/35 pl-1.5 pr-3 text-sm font-extrabold tabular-nums text-brand-ink transition hover:bg-white/50 dark:bg-white/10 dark:text-brand-cream"
       aria-label={me ? `My profile: ${me.coins} coins` : "My profile"}
       data-account="in"
     >

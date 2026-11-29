@@ -72,7 +72,7 @@ export function MenuButton(props: MenuProps) {
           setLoaded(true);
           setOpen(true);
         }}
-        className="grid size-10 shrink-0 place-items-center rounded-lg bg-white/35 transition hover:bg-white/50 dark:bg-white/10"
+        className="grid size-[40px] shrink-0 place-items-center rounded-lg bg-white/35 transition hover:bg-white/50 dark:bg-white/10"
       >
         <span className="grid w-4.5 gap-[3px]" aria-hidden="true">
           <span className="h-[2.5px] rounded-full bg-brand-ink dark:bg-brand-cream" />

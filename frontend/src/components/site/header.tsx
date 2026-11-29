@@ -21,7 +21,10 @@ export async function SiteHeader() {
           // name needs 440 px (room for a 4-digit coin count), or the row overflows
           // and the whole page scrolls sideways on 400–430 px phones (28 Nov 2026).
           nameClassName="max-[359px]:hidden group-has-[[data-account=in]]/header:max-[439px]:hidden"
-          markClassName="max-[359px]:block group-has-[[data-account=in]]/header:max-[439px]:block"
+          // Signed in under 340 px (very small phones, or large Android font sizes that
+          // zoom the page), even the mark steps aside so the four buttons fit; Home
+          // is in the menu.
+          markClassName="max-[359px]:block group-has-[[data-account=in]]/header:max-[439px]:block group-has-[[data-account=in]]/header:max-[339px]:hidden"
         />
         {/* As in the mock: the coin chip sits next to the name. */}
         <AccountChip />

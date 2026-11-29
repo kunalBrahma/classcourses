@@ -124,9 +124,11 @@ export function ProfileView() {
   return (
     <div className="grid gap-10">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-center gap-4">
-        <StudentAvatar me={me} className="size-16 rounded-2xl shadow-md sm:size-20" />
-        <div>
+        {/* min-w-0 + wrapping anywhere: a long name or email wraps onto the next
+            line instead of pushing the page wider than a phone (28 Nov 2026). */}
+        <div className="flex min-w-0 max-w-full items-center gap-4">
+        <StudentAvatar me={me} className="size-16 shrink-0 rounded-2xl shadow-md sm:size-20" />
+        <div className="min-w-0 [overflow-wrap:anywhere]">
           <p className="text-sm font-bold uppercase tracking-wider text-brand-amber-text">My profile</p>
           <h1 className="font-heading text-3xl font-extrabold tracking-tight">{me?.name || "Hello!"}</h1>
           {me && <p translate="no" className="notranslate text-muted-foreground">{me.email}</p>}
