@@ -35,5 +35,5 @@ export const RESERVED_TOP_LEVEL = new Set([
   "about", "contact", "faq", "privacy", "terms", "refund-policy",
   "notes", "profile", "quiz", "login", "register", "forgot-password", "reset-password",
   "kit", "search", "videos", "news", "api", "admin", "sitemap.xml", "robots.txt", "welcome", "checkout", "consent", "parent-consent",
-  "blog", "saved", "notifications", "announcements", "refer",
+  "blog", "saved", "notifications", "announcements", "refer", "ads.txt",
 ]);

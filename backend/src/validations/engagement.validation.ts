@@ -31,6 +31,7 @@ const postFields = z.object({
   publishedAt: dateTime.nullable().optional(),
   seoTitle: z.string().trim().max(70).nullable().optional(),
   seoDescription: z.string().trim().max(160).nullable().optional(),
+  showOnHome: z.boolean().optional(),
 });
 export const createPostSchema = postFields;
 export const updatePostSchema = postFields.partial();

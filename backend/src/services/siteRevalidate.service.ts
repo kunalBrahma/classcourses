@@ -6,7 +6,7 @@ import { env } from "../config/env";
 // The site's side is frontend/src/app/api/revalidate/route.ts; the tags are
 // the cacheTag() names in frontend/src/lib/server-api.ts.
 
-export type SiteTag = "catalog" | "pages" | "blog" | "settings";
+export type SiteTag = "catalog" | "pages" | "blog" | "settings" | "ads";
 
 // First path segment under /api/admin → what the site caches from it.
 // Not listed = nothing on the public site (orders, users, reports, …).
@@ -27,6 +27,8 @@ const TAGS_BY_SECTION: Record<string, SiteTag[]> = {
   banners: ["pages"],
   announcements: ["pages"],
   blog: ["blog"],
+  // Ads Manager: Save goes live at once (the head tags and ads.txt follow settings)
+  ads: ["ads"],
   // Page and FAQ text fill {{tokens}} from settings, so pages follow too.
   settings: ["settings", "pages"],
 };

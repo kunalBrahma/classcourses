@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/kit/breadcrumbs";
 import { PageTitle } from "@/components/kit/page-title";
 import { RememberMedium } from "@/components/catalog/remember-medium";
 import { SubjectAccordion } from "@/components/catalog/subject-accordion";
+import { AdSlot } from "@/components/ads/ad-slot";
 import { Container } from "@/components/site/container";
 import { CatalogSkeleton } from "@/components/catalog/page-skeleton";
 import { NONE, orPlaceholder, classParams } from "@/lib/catalog-params";
@@ -44,6 +45,7 @@ async function ClassPageContent({ params }: { params: PageProps<"/[medium]/[clas
       <PageTitle title={data.classLevel.name} nativeTitle={data.classLevel.nativeName} kicker={data.medium.name}>
         {plural(data.subjects.length, "subject")}. Tap a subject to see its chapters.
       </PageTitle>
+      <AdSlot slot="class_title" className="mb-6" />
       <div className="max-w-3xl">
         <SubjectAccordion data={data} />
       </div>

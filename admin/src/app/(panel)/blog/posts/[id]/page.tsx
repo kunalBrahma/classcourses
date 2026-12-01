@@ -38,9 +38,10 @@ interface Form {
   publishedAt: string; // datetime-local
   seoTitle: string;
   seoDescription: string;
+  showOnHome: boolean;
 }
 
-const emptyForm: Form = { title: "", slug: "", customSlug: false, categoryId: null, bodyHtml: "", excerpt: "", cover: null, coverAlt: "", publishedAt: "", seoTitle: "", seoDescription: "" };
+const emptyForm: Form = { title: "", slug: "", customSlug: false, categoryId: null, bodyHtml: "", excerpt: "", cover: null, coverAlt: "", publishedAt: "", seoTitle: "", seoDescription: "", showOnHome: false };
 
 const formFrom = (p: BlogPost): Form => ({
   title: p.title,
@@ -54,6 +55,7 @@ const formFrom = (p: BlogPost): Form => ({
   publishedAt: toLocalInput(p.publishedAt),
   seoTitle: p.seoTitle ?? "",
   seoDescription: p.seoDescription ?? "",
+  showOnHome: p.showOnHome ?? false,
 });
 
 // Blog → a post: write, add a featured image, pick a category, then save as a
@@ -121,6 +123,7 @@ export default function BlogPostEditor() {
       coverAlt: form.coverAlt.trim(),
       seoTitle: form.seoTitle.trim() || null,
       seoDescription: form.seoDescription.trim() || null,
+      showOnHome: form.showOnHome,
       ...(post?.status === "PUBLISHED" || status === "PUBLISHED" ? { publishedAt: fromLocalInput(form.publishedAt) } : {}),
       ...(status ? { status } : {}),
     };
@@ -262,6 +265,24 @@ export default function BlogPostEditor() {
                 </SelectContent>
               </Select>
               <Link href="/blog/categories" className="text-xs font-semibold text-brand-amber-text hover:underline">Add or change categories</Link>
+            </CardContent>
+          </Card>
+
+          <Card className={formCard}>
+            <CardHeader><CardTitle className="font-heading text-base">Where should it show?</CardTitle></CardHeader>
+            <CardContent className="grid gap-2" role="radiogroup" aria-label="Where should it show?">
+              {[
+                { v: true, label: "Homepage + Blog page", hint: "Also in \"From our blog\" on the home page" },
+                { v: false, label: "Blog page only", hint: "Only on the Blog page" },
+              ].map((o) => (
+                <label key={String(o.v)} className="flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 has-[:checked]:border-primary has-[:checked]:bg-primary/10">
+                  <input type="radio" name={`${id}-where`} className="mt-1 size-4 accent-[var(--primary)]" checked={form.showOnHome === o.v} onChange={() => update({ showOnHome: o.v })} />
+                  <span>
+                    <span className="block text-sm font-semibold">{o.label}</span>
+                    <span className="block text-xs text-muted-foreground">{o.hint}</span>
+                  </span>
+                </label>
+              ))}
             </CardContent>
           </Card>
 

@@ -453,3 +453,14 @@ body:has([data-no-language]) [data-whatsapp-button] {
 body:has([data-whatsapp-button]) footer {
   padding-bottom: 5.5rem;
 }
+
+/* Ads Manager: the sticky phone ad (slot 12) sits at the very bottom, so the
+   WhatsApp button and the footer's end move up above it. */
+@media (max-width: 767.98px) {
+  body:has([data-sticky-ad]) [data-whatsapp-button] {
+    bottom: calc(var(--sticky-ad-h, 4.5rem) + 2.25rem);
+  }
+  body:has([data-sticky-ad]) footer {
+    padding-bottom: calc(var(--sticky-ad-h, 4.5rem) + 6rem);
+  }
+}

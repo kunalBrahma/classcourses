@@ -117,3 +117,20 @@ export async function uploadPicture(file: File, maxWidth = 1600): Promise<Pictur
     source.close();
   }
 }
+
+// Ads Manager: an ad picture is kept at 2× its slot's width (client: "Image
+// upload 2x bada"), so it stays sharp on phones and Retina screens. Never enlarged.
+export interface AdPicture {
+  imageUrl: string;
+  width: number;
+  height: number;
+}
+export async function uploadAdPicture(file: File, slotWidth: number): Promise<AdPicture> {
+  const source = await open(file);
+  try {
+    const out = await resize(source, slotWidth * 2);
+    return { imageUrl: await uploadImage(out.file), width: out.width, height: out.height };
+  } finally {
+    source.close();
+  }
+}

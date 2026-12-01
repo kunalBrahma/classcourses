@@ -9,6 +9,8 @@ import { LanguageLoader } from "@/components/site/language-loader";
 import { ProfileGate } from "@/components/auth/profile-gate";
 import { ConsentBanner } from "@/components/consent/consent-banner";
 import { getSiteSettings } from "@/lib/server-api";
+import { AdsenseHead } from "@/components/ads/adsense-head";
+import { FooterAd, HeaderAd, MobileStickyAd } from "@/components/ads/site-ads";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -21,7 +23,7 @@ const bengali = Noto_Sans_Bengali({ variable: "--font-bengali", subsets: ["benga
 const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700", "800"] });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { site } = await getSiteSettings();
+  const { site, adsense } = await getSiteSettings();
   return {
     metadataBase: new URL(site.frontendUrl),
     title: { default: `${site.name} — Class 1 to 12 question-answers, MCQs & notes`, template: `%s · ${site.name}` },
@@ -32,6 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
     // Google Search Console ownership (client's note of 14 Nov 2026). Keep it
     // permanently, even after verification; copy the value exactly.
     verification: { google: "JWY8GbTyE0zcdljflkKPcuzdwRHmFcwfDvj5gmb-WyI" },
+    // Google AdSense site verification (client, 1 Dec 2026); the script is AdsenseHead
+    ...(adsense?.verification ? { other: { "google-adsense-account": adsense.publisherId } } : {}),
   };
 }
 
@@ -41,7 +45,8 @@ export const viewport: Viewport = {
   themeColor: "#f5a623",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { adsense } = await getSiteSettings();
   return (
     // suppressHydrationWarning: next-themes sets the theme class before React hydrates.
     <html
@@ -50,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${bengali.variable} ${display.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        <AdsenseHead adsense={adsense} />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <a
             href="#main"
@@ -58,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Skip to content
           </a>
           <SiteHeader />
+          <HeaderAd />
           {/* Under 18 and waiting for a parent: why quizzes and buying are off */}
           <Suspense fallback={null}>
             <ConsentBanner />
@@ -65,7 +72,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main" className="flex flex-1 flex-col">
             {children}
           </main>
+          <FooterAd />
           <SiteFooter />
+          <MobileStickyAd />
           <WhatsAppButton />
           <LanguageLoader />
           {/* Signed-in students with missing details → /welcome */}

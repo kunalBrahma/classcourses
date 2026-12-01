@@ -51,6 +51,15 @@ export interface PublicSettings {
   operator: OperatorDetails;
   // Refer and Earn (Phase 15); missing on an older API = off
   referral?: { enabled: boolean; coinsPerReferral: number; friendCoins: number };
+  // Google AdSense (Ads Manager, 1 Dec 2026): head tags + /ads.txt
+  adsense?: AdsenseSettings;
+}
+
+export interface AdsenseSettings {
+  publisherId: string;
+  adsTxt: string;
+  verification: boolean;
+  showNotice: boolean;
 }
 
 export interface OperatorDetails {
@@ -77,6 +86,12 @@ const FALLBACK_SETTINGS: PublicSettings = {
     grievanceEmail: "mrajaharulahmed.business@gmail.com",
     replyWithinHours: 48,
     resolveWithinDays: 7,
+  },
+  adsense: {
+    publisherId: "ca-pub-9825411629751712",
+    adsTxt: "google.com, pub-9825411629751712, DIRECT, f08c47fec0942fa0",
+    verification: true,
+    showNotice: true,
   },
 };
 
@@ -582,4 +597,40 @@ export async function getCurrentYear(): Promise<number> {
   "use cache";
   cacheLife("days");
   return new Date().getFullYear();
+}
+
+// ---- Ads Manager (1 Dec 2026) ----
+// Enabled ads only, keyed "<slot>:DESKTOP|MOBILE". Rules: backend ads.service.ts.
+export type PublicAd =
+  | { kind: "ADSENSE"; width: number; height: number; adsense: { client: string; slot: string; format: string | null; fullWidth: boolean } }
+  | { kind: "CODE"; width: number; height: number; html: string }
+  | { kind: "IMAGE"; width: number; height: number; imageUrl: string; imageWidth: number | null; imageHeight: number | null; linkUrl: string | null; sponsorName: string | null }
+  | { kind: "TEXT"; width: number; height: number; heading: string; description: string | null; linkUrl: string | null; sponsorName: string | null };
+
+export async function getAds(): Promise<Record<string, PublicAd>> {
+  "use cache";
+  cacheTag("ads");
+  try {
+    const { ads } = await getJson<{ ads: Record<string, PublicAd> }>("/api/content/ads");
+    cacheLife("minutes");
+    return ads;
+  } catch {
+    // No ads beats a broken page
+    cacheLife("seconds");
+    return {};
+  }
+}
+
+/** Home page "From our blog": posts the admin marked for the homepage. */
+export async function getHomeBlog(): Promise<BlogCard[]> {
+  "use cache";
+  cacheTag("blog");
+  try {
+    const { posts } = await getJson<{ posts: BlogCard[] }>("/api/content/blog-home");
+    cacheLife("minutes");
+    return posts;
+  } catch {
+    cacheLife("seconds");
+    return [];
+  }
 }

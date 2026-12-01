@@ -28,6 +28,7 @@ export interface BlogPostRow {
   publishedAt: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
+  showOnHome?: boolean;
   createdAt: string;
   updatedAt: string;
   _count: { likes: number; savedBy: number };

@@ -5,7 +5,7 @@ import { revalidateTag } from "next/cache";
 // (backend src/services/siteRevalidate.service.ts), so the site shows the
 // change at once instead of after its cached copy runs out. Only the API knows
 // the shared INTERNAL_API_KEY. The tags are the ones in src/lib/server-api.ts.
-const TAGS = new Set(["catalog", "pages", "blog", "settings"]);
+const TAGS = new Set(["catalog", "pages", "blog", "settings", "ads"]);
 
 const sameKey = (given: string | null, expected: string) => {
   if (!given) return false;

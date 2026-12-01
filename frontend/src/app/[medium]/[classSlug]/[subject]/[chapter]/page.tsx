@@ -9,6 +9,7 @@ import { ChapterQuizzes } from "@/components/chapter/chapter-quizzes";
 import { ChapterSection } from "@/components/chapter/chapter-section";
 import { JumpBar } from "@/components/chapter/jump-bar";
 import { McqPractice } from "@/components/chapter/mcq-practice";
+import { AdSlot } from "@/components/ads/ad-slot";
 import { QaList } from "@/components/chapter/qa-list";
 import { ReactionBar } from "@/components/engagement/reaction-bar";
 import { VideoCard } from "@/components/kit/video-card";
@@ -70,6 +71,8 @@ async function ChapterPageContent({ params }: { params: Props["params"] }) {
     { label: data.subject.name, href: catalogHref(...base) },
   ];
 
+  const questionAd = <AdSlot slot="qa_every10" />;
+
   return (
     <>
       <RememberMedium slug={data.medium.slug} />
@@ -98,6 +101,9 @@ async function ChapterPageContent({ params }: { params: Props["params"] }) {
       </header>
       {/* Like, Save and Share directly under the heading (client, 6 Nov 2026) */}
       <ReactionBar target={{ chapterId: c.id }} title={chapterName(c)} className="-mt-2 mb-4 max-w-3xl" />
+      <div className="max-w-3xl">
+        <AdSlot slot="chapter_title" className="mb-6" />
+      </div>
 
       <div className="max-w-3xl">
         <JumpBar links={jump} />
@@ -112,26 +118,32 @@ async function ChapterPageContent({ params }: { params: Props["params"] }) {
             </ChapterSection>
           )}
 
-          {content.textbook.qa.length > 0 && (
-            <ChapterSection id="textbook-qa" icon={BookOpenIcon} title="Textbook Q&A" hint="Questions from your school book, with answers." count={content.textbook.qa.length}>
-              <QaList items={content.textbook.qa} />
-            </ChapterSection>
-          )}
-          {content.extra.qa.length > 0 && (
-            <ChapterSection id="extra-qa" icon={StarIcon} title="Extra Q&A" hint="More questions beyond the book, for extra practice." count={content.extra.qa.length}>
-              <QaList items={content.extra.qa} />
-            </ChapterSection>
-          )}
-          {content.textbook.mcq.length > 0 && (
-            <ChapterSection id="textbook-mcq" icon={ListChecksIcon} title="Textbook MCQs" hint="Tap an answer to check it." count={content.textbook.mcq.length}>
-              <McqPractice items={content.textbook.mcq} />
-            </ChapterSection>
-          )}
-          {content.extra.mcq.length > 0 && (
-            <ChapterSection id="extra-mcq" icon={ListChecksIcon} title="Extra MCQs" hint="Tap an answer to check it." count={content.extra.mcq.length}>
-              <McqPractice items={content.extra.mcq} />
-            </ChapterSection>
-          )}
+          {/* Q&A and MCQ sections, with ad slot 7 between them (never after the last,
+              so no ad lands next to the quiz or the Previous / Next buttons) */}
+          {[
+            content.textbook.qa.length > 0 && (
+              <ChapterSection key="textbook-qa" id="textbook-qa" icon={BookOpenIcon} title="Textbook Q&A" hint="Questions from your school book, with answers." count={content.textbook.qa.length}>
+                <QaList items={content.textbook.qa} ad={questionAd} />
+              </ChapterSection>
+            ),
+            content.extra.qa.length > 0 && (
+              <ChapterSection key="extra-qa" id="extra-qa" icon={StarIcon} title="Extra Q&A" hint="More questions beyond the book, for extra practice." count={content.extra.qa.length}>
+                <QaList items={content.extra.qa} ad={questionAd} />
+              </ChapterSection>
+            ),
+            content.textbook.mcq.length > 0 && (
+              <ChapterSection key="textbook-mcq" id="textbook-mcq" icon={ListChecksIcon} title="Textbook MCQs" hint="Tap an answer to check it." count={content.textbook.mcq.length}>
+                <McqPractice items={content.textbook.mcq} ad={questionAd} />
+              </ChapterSection>
+            ),
+            content.extra.mcq.length > 0 && (
+              <ChapterSection key="extra-mcq" id="extra-mcq" icon={ListChecksIcon} title="Extra MCQs" hint="Tap an answer to check it." count={content.extra.mcq.length}>
+                <McqPractice items={content.extra.mcq} ad={questionAd} />
+              </ChapterSection>
+            ),
+          ]
+            .filter(Boolean)
+            .flatMap((section, i) => (i === 0 ? [section] : [<AdSlot key={`ad-${i}`} slot="chapter_sections" />, section]))}
           {quizzes.length > 0 && (
             <ChapterSection id="quiz" icon={TimerIcon} title="Quiz" hint="Test yourself against the clock and earn coins.">
               <ChapterQuizzes quizzes={quizzes} chapterId={c.id} />

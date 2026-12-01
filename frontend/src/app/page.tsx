@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRightIcon, BookOpenIcon, FileTextIcon, InfoIcon, NewspaperIcon, VideoIcon } from "lucide-react";
+import { ArrowRightIcon, BookOpenIcon, PenLineIcon, FileTextIcon, InfoIcon, NewspaperIcon, VideoIcon } from "lucide-react";
 import { BannerSlider } from "@/components/home/banner-slider";
 import { Announcements } from "@/components/home/announcements";
 import { ClassPicker, ClassPickerSkeleton } from "@/components/home/class-picker";
@@ -14,7 +14,9 @@ import { VideoCard } from "@/components/kit/video-card";
 import { NoteList } from "@/components/notes/note-list";
 import { placeLine } from "@/components/notes/place-line";
 import { Container } from "@/components/site/container";
-import { getAnnouncements, getBanners, getFeaturedVideos, getNews, getPublishedPages, getSiteSettings, getStoreNotes } from "@/lib/server-api";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { BlogCard } from "@/components/blog/blog-card";
+import { getAnnouncements, getBanners, getHomeBlog, getFeaturedVideos, getNews, getPublishedPages, getSiteSettings, getStoreNotes } from "@/lib/server-api";
 import { classRange } from "@/lib/class-range";
 import { DEFAULT_NEWS } from "@/lib/site-links";
 import { chapterName } from "@/lib/catalog";
@@ -24,7 +26,7 @@ import { chapterName } from "@/lib/catalog";
 // always there: until the admin adds notes, videos or news links, a
 // "coming soon" placeholder (or the mock's news sources) fills the spot.
 export default async function HomePage() {
-  const [{ site, quiz, coins }, banners, videos, news, pages, notes, range, announcements] = await Promise.all([
+  const [{ site, quiz, coins }, banners, videos, news, pages, notes, range, announcements, blogPosts] = await Promise.all([
     getSiteSettings(),
     getBanners(),
     getFeaturedVideos(),
@@ -33,6 +35,7 @@ export default async function HomePage() {
     getStoreNotes(),
     classRange(),
     getAnnouncements(),
+    getHomeBlog(),
   ]);
   const newsLinks = news.length ? news : DEFAULT_NEWS;
   const aboutPublished = pages.some((p) => p.slug === "about");
@@ -60,6 +63,9 @@ export default async function HomePage() {
           <ClassPicker />
         </Suspense>
       </section>
+
+      {/* Ad slot 2: between sections (nothing at all when off) */}
+      <AdSlot slot="home_between" />
 
       <section id="notes" className="scroll-mt-24" aria-labelledby="notes-title">
         <SectionTitle icon={FileTextIcon} action={notes.length ? { href: "/notes", label: "See all" } : undefined}>
@@ -91,6 +97,8 @@ export default async function HomePage() {
         )}
       </section>
 
+      <AdSlot slot="home_between" />
+
       <section id="news" className="scroll-mt-24" aria-labelledby="news-title">
         <SectionTitle icon={NewspaperIcon} action={{ href: "/news", label: "See all" }}>
           <span id="news-title">Latest News</span>
@@ -101,6 +109,20 @@ export default async function HomePage() {
           ))}
         </ScrollRow>
       </section>
+
+      {/* Posts the admin marked "Show on the homepage"; no section when there are none */}
+      {blogPosts.length > 0 && (
+        <section id="blog" className="scroll-mt-24" aria-labelledby="blog-title">
+          <SectionTitle icon={PenLineIcon} action={{ href: "/blog", label: "See all" }}>
+            <span id="blog-title">From our blog</span>
+          </SectionTitle>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {blogPosts.map((p) => (
+              <BlogCard key={p.id} post={p} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section id="about" className="scroll-mt-24" aria-labelledby="about-title">
         <div className="card-3d rounded-2xl p-4 sm:p-5">

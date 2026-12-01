@@ -212,6 +212,20 @@ export const paymentsSettingsSchema = z.object({
 
 export type QuizSettings = z.infer<typeof quizSettingsSchema>;
 export type CoinSettings = z.infer<typeof coinSettingsSchema>;
+// Google AdSense (Ads Manager, 1 Dec 2026). The site puts the verification
+// script + meta in every page's <head> and serves /ads.txt from these. Ads are
+// always non-personalised and tagged for children (frontend/src/components/ads).
+export const adsenseSettingsSchema = z.object({
+  publisherId: z.string().trim().regex(/^ca-pub-\d{10,20}$/, "Use the publisher ID from AdSense, like ca-pub-1234567890123456"),
+  // The exact ads.txt line(s) AdSense gives you
+  adsTxt: z.string().trim().min(1).max(2000),
+  // The AdSense script + meta tag in every page's <head> (needed to verify the site)
+  verification: z.boolean(),
+  // A one-time note to students that the site shows non-personalised ads
+  showNotice: z.boolean(),
+});
+export type AdsenseSettings = z.infer<typeof adsenseSettingsSchema>;
+
 export type SocialSettings = z.infer<typeof socialSettingsSchema>;
 export type ContactSettings = z.infer<typeof contactSettingsSchema>;
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
@@ -397,6 +411,20 @@ const SETTINGS = {
     // The site shows the menu item and the coins on offer
     isPublic: true,
   } satisfies SettingDefinition<ReferralSettings>,
+
+  adsense: {
+    schema: adsenseSettingsSchema,
+    defaults: () => ({
+      publisherId: "ca-pub-9825411629751712",
+      adsTxt: "google.com, pub-9825411629751712, DIRECT, f08c47fec0942fa0",
+      verification: true,
+      showNotice: true,
+    }),
+    secretFields: [],
+    genericAdminEdit: true,
+    // The site's <head> tags and /ads.txt read it
+    isPublic: true,
+  } satisfies SettingDefinition<AdsenseSettings>,
 
   consent: {
     schema: consentSettingsSchema,

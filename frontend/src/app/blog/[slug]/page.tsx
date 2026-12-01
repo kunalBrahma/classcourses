@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { AdSlot } from "@/components/ads/ad-slot";
+import { splitHtmlInHalf } from "@/lib/split-html";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlogCard, postDate } from "@/components/blog/blog-card";
@@ -52,6 +54,8 @@ async function PostContent({ params }: { params: Props["params"] }) {
     mainEntityOfPage: `${site.frontendUrl.replace(/\/$/, "")}/blog/${post.slug}`,
   };
 
+  const halves = splitHtmlInHalf(post.bodyHtml);
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
@@ -75,8 +79,18 @@ async function PostContent({ params }: { params: Props["params"] }) {
             className="mb-6 h-auto w-full rounded-2xl"
           />
         )}
-        {/* Sanitised by the backend on save (sanitizeHtml.ts allowlist). */}
-        <div className="rich text-[17px] leading-relaxed" dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
+        {/* Ad slot 9a: under the photo */}
+        <AdSlot slot="blog_below_cover" className="mb-6" />
+        {/* Sanitised by the backend on save (sanitizeHtml.ts allowlist). Ad slot 9b halfway through. */}
+        {halves ? (
+          <>
+            <div className="rich text-[17px] leading-relaxed" dangerouslySetInnerHTML={{ __html: halves[0] }} />
+            <AdSlot slot="blog_in_article" className="my-6" />
+            <div className="rich text-[17px] leading-relaxed" dangerouslySetInnerHTML={{ __html: halves[1] }} />
+          </>
+        ) : (
+          <div className="rich text-[17px] leading-relaxed" dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
+        )}
       </article>
       {related.length > 0 && (
         <section aria-labelledby="related" className="mt-14">

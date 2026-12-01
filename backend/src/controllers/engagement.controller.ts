@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AuthRequest } from "../middleware/auth.middleware";
 import { asyncHandler } from "../utils/asyncHandler";
 import { listSaved, reactionState, ReactionTarget, removeSaved, setLike, setSaved } from "../services/reaction.service";
-import { getPublicPost, listPublicPosts, publicPostSlugs } from "../services/blog.service";
+import { getPublicPost, listPublicPosts, publicPostSlugs, homePosts } from "../services/blog.service";
 import { visibleAnnouncements } from "../services/announcement.service";
 import { listInbox, markRead, unreadCount } from "../services/notification.service";
 import { reactionQuerySchema } from "../validations/engagement.validation";
@@ -44,6 +44,11 @@ const blogQuery = pageQuery(24, 12).extend({ category: z.string().trim().max(80)
 
 export const getBlog = asyncHandler(async (req: Request, res: Response) => {
   res.json(await listPublicPosts(blogQuery.parse(req.query)));
+});
+
+// Home page "From our blog"
+export const getHomeBlog = asyncHandler(async (_req: Request, res: Response) => {
+  res.json({ posts: await homePosts() });
 });
 
 // Sitemap and static pages

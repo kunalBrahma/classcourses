@@ -86,6 +86,10 @@ export const getPublicPost = async (slug: string) => {
   return { post: { ...rest, excerpt: excerptOf(excerpt, post.bodyHtml), readMinutes: readMinutes(post.bodyHtml) }, related: related.map(toCard) };
 };
 
+/** Home page "From our blog": the latest posts the admin marked for the homepage. */
+export const homePosts = async () =>
+  (await prisma.blogPost.findMany({ where: { ...publicBlogPostWhere(), showOnHome: true }, select: cardSelect, orderBy: [{ publishedAt: "desc" }, { id: "asc" }], take: 3 })).map(toCard);
+
 /** For the sitemap. */
 export const publicPostSlugs = () => prisma.blogPost.findMany({ where: publicBlogPostWhere(), select: { slug: true, updatedAt: true }, orderBy: { publishedAt: "desc" } });
 
@@ -105,6 +109,8 @@ export interface PostInput {
   publishedAt?: string | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
+  // "Show on the homepage" (true) or Blog page only (false)
+  showOnHome?: boolean;
 }
 
 const slugTaken = (exceptId?: string) => async (slug: string) => (await prisma.blogPost.count({ where: { slug, ...(exceptId ? { id: { not: exceptId } } : {}) } })) > 0;
@@ -128,6 +134,7 @@ const clean = (input: PostInput) => {
   if (input.categoryId !== undefined) data.categoryId = input.categoryId;
   if (input.seoTitle !== undefined) data.seoTitle = input.seoTitle || null;
   if (input.seoDescription !== undefined) data.seoDescription = input.seoDescription || null;
+  if (input.showOnHome !== undefined) data.showOnHome = input.showOnHome;
   return data;
 };
 
@@ -160,6 +167,7 @@ const adminSelect = {
   publishedAt: true,
   seoTitle: true,
   seoDescription: true,
+  showOnHome: true,
   createdAt: true,
   updatedAt: true,
   _count: { select: { likes: true, savedBy: true } },

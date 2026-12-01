@@ -12,6 +12,7 @@ import { startTestServer, stopTestServer } from "./helpers";
 http.globalAgent = new http.Agent({ keepAlive: false });
 
 export const resetDatabase = async () => {
+  await prisma.adPlacement.deleteMany();
   await prisma.referral.deleteMany();
   await prisma.notificationRead.deleteMany();
   await prisma.notification.deleteMany();

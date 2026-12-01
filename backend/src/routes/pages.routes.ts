@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { getPublicBanners, getPublicFaq, getPublicNews, getPublicPage, listPublicPages } from "../controllers/pages.controller";
 import { submitContact } from "../controllers/contact.controller";
-import { getAnnouncements, getBlog, getBlogPost, getBlogSlugs } from "../controllers/engagement.controller";
+import { getAnnouncements, getBlog, getBlogPost, getBlogSlugs, getHomeBlog } from "../controllers/engagement.controller";
+import { getPublicAds } from "../controllers/ads.controller";
 import { optionalAuthenticate } from "../middleware/auth.middleware";
 import { contactLimiter } from "../middleware/rateLimiter";
 import { validateBody } from "../middleware/validate.middleware";
@@ -16,6 +17,8 @@ router.get("/faq", getPublicFaq);
 router.get("/news", getPublicNews);
 router.get("/banners", getPublicBanners);
 router.get("/blog", getBlog);
+router.get("/blog-home", getHomeBlog);
+router.get("/ads", getPublicAds);
 router.get("/blog-slugs", getBlogSlugs);
 router.get("/blog/:slug", getBlogPost);
 // Guests see "everyone" announcements; signed-in students also theirs

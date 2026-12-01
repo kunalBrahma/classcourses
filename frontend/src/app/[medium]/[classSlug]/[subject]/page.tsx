@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/kit/breadcrumbs";
 import { PageTitle } from "@/components/kit/page-title";
 import { ChapterList } from "@/components/catalog/chapter-list";
+import { AdSlot } from "@/components/ads/ad-slot";
 import { RememberMedium } from "@/components/catalog/remember-medium";
 import { Container } from "@/components/site/container";
 import { CatalogSkeleton } from "@/components/catalog/page-skeleton";
@@ -47,10 +48,11 @@ async function SubjectPageContent({ params }: { params: Props["params"] }) {
       <PageTitle title={s.name} nativeTitle={s.nativeName} kicker={`${s.classLevel.name} · ${s.medium.name}`}>
         {plural(s.chapterCount, "chapter")}
       </PageTitle>
+      <AdSlot slot="subject_title" className="mb-6" />
       {s.chapterCount === 0 ? (
         <p className="card-3d p-8 text-center text-muted-foreground">Chapters are being added. Please check back soon.</p>
       ) : (
-        <ChapterList groups={s.groups} base={base} />
+        <ChapterList groups={s.groups} base={base} ad={<AdSlot slot="subject_cards" className="my-2 md:col-span-2" />} />
       )}
     </>
   );

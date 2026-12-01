@@ -9,6 +9,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "sonner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/admin/page-header";
 import { useFilterParams } from "@/components/admin/quiz/filters";
@@ -110,8 +112,8 @@ function PostsList() {
         <Card className={cn(formCard, "gap-0 py-0")}>
           <ul className="divide-y">
             {data.posts.map((p) => (
-              <li key={p.id}>
-                <Link href={`/blog/posts/${p.id}`} className="flex items-center gap-3 px-3 py-3 transition hover:bg-muted/40 sm:px-4">
+              <li key={p.id} className="flex items-center">
+                <Link href={`/blog/posts/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3 transition hover:bg-muted/40 sm:px-4">
                   <span className="grid aspect-video w-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted sm:w-28">
                     {p.coverImageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- uploaded image on the public bucket
@@ -131,6 +133,22 @@ function PostsList() {
                     </span>
                   </span>
                 </Link>
+                {/* "Show on the homepage" or Blog page only, changeable here at any time */}
+                <label className="flex shrink-0 flex-col items-center gap-1 px-3 text-[11px] font-medium text-muted-foreground sm:px-4">
+                  <Switch
+                    checked={p.showOnHome ?? false}
+                    aria-label={`Show "${p.title}" on the homepage`}
+                    onCheckedChange={(v) =>
+                      void apiJson(`/api/admin/blog/posts/${p.id}`, { method: "PATCH", json: { showOnHome: v } })
+                        .then(() => {
+                          setData((d) => (d ? { ...d, posts: d.posts.map((x) => (x.id === p.id ? { ...x, showOnHome: v } : x)) } : d));
+                          toast.success(v ? "Shown on the homepage too" : "Blog page only now");
+                        })
+                        .catch((err: ApiError) => toast.error(err.message))
+                    }
+                  />
+                  Home
+                </label>
               </li>
             ))}
             {data.posts.length === 0 && (

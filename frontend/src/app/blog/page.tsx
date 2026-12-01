@@ -1,8 +1,9 @@
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon, PenLineIcon } from "lucide-react";
 import { BlogCard } from "@/components/blog/blog-card";
+import { AdSlot } from "@/components/ads/ad-slot";
 import { PageTitle } from "@/components/kit/page-title";
 import { Container } from "@/components/site/container";
 import { getBlogList } from "@/lib/server-api";
@@ -51,10 +52,18 @@ async function BlogResults({ searchParams }: { searchParams: PageProps<"/blog">[
         </div>
       ) : (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {data.posts.map((p) => (
-            <li key={p.id}>
-              <BlogCard post={p} />
-            </li>
+          {data.posts.map((p, i) => (
+            <Fragment key={p.id}>
+              <li>
+                <BlogCard post={p} />
+              </li>
+              {/* Ad slot 8: after every 6 posts, across the whole row */}
+              {(i + 1) % 6 === 0 && i + 1 < data.posts.length && (
+                <li className="contents">
+                  <AdSlot slot="blog_list" className="sm:col-span-2 lg:col-span-3" />
+                </li>
+              )}
+            </Fragment>
           ))}
         </ul>
       )}

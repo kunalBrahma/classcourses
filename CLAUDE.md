@@ -817,6 +817,25 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
 - Site: `src/lib/referral.ts` (code from `?ref=` kept 30 days, device id), `/refer`, `InviteNote` on /register.
   The API's CORS `allowedHeaders` includes `X-Device-Id`; add any new custom header there too.
 
+### Ads Manager + AdSense (1 Dec 2026)
+- **Slots are fixed in code:** `backend/src/config/adSlots.ts`, copied to `admin/src/lib/ad-slots.ts` and
+  `frontend/src/lib/ad-slots.ts` (keep all three identical). `AdPlacement` = one row per slot + device
+  (DESKTOP | MOBILE, phones < 768 px), kind CODE | IMAGE | TEXT. Every rule is in `ads.service.ts`;
+  admin `/api/admin/ads` (Super Admin only), public `GET /api/content/ads` (enabled only), tag `ads`.
+- **Site:** `<AdSlot slot="…">` (`frontend/src/components/ads/`) renders NOTHING when a device's ad is off
+  or empty; every ad has the "Advertisement" label. Site-wide slots (1, 11, 12) sit in the root layout behind
+  `AdRouteGate` (no ads on quiz, sign-in/up, checkout, consent). Never put ads in dialogs, the quiz runner,
+  or right next to Prev/Next, Download or Pay.
+- **Code ads:** AdSense units are recognised (`parseAdsenseCode`) and rendered natively by `AdsenseUnit`
+  with `data-tag-for-age-treatment="1"`; `AdsenseHead` asks for non-personalised ads before any push.
+  **Any other code runs only in the sealed iframe** (`buildAdDoc` in `src/lib/ad-frame.ts`, both apps,
+  identical): never add `allow-same-origin`, never render ad code into the page.
+- **AdSense verification:** `adsense` setting (public): head script + `google-adsense-account` meta (root
+  layout) and `/ads.txt` (`app/ads.txt/route.ts`). Keep **Auto ads OFF** in AdSense (they can't carry the
+  children's tag). The sticky phone ad sets `--sticky-ad-h` so the WhatsApp button moves above it.
+- Blog posts have `showOnHome` ("Homepage + Blog page" vs "Blog page only"): home "From our blog"
+  (`GET /api/content/blog-home`). The Privacy Policy (client's text) must mention ads/AdSense.
+
 ### Error monitoring: Sentry (27 Nov 2026)
 - Org **Sitemaker Lab** (`sitemaker-lab-pr`, EU), projects `classcourse-server`, `classcourse-frontend`,
   `classcourse-admin`. Off when the DSN is unset (tests, fresh checkouts).

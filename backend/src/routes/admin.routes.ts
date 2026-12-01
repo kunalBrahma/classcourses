@@ -17,6 +17,8 @@ import { authenticate } from "../middleware/auth.middleware";
 import { requireAdmin } from "../middleware/role.middleware";
 import { recordAdminActivity } from "../middleware/adminActivity";
 import { addHelper, blockHelper, listActivity, listTeam, removeHelper, unblockHelper, updateHelper } from "../controllers/adminTeam.controller";
+import { brandBannerAdmin, listAdsAdmin, saveAdAdmin } from "../controllers/ads.controller";
+import { brandBannerSchema, saveAdSchema } from "../validations/ads.validation";
 import { addHelperSchema, adminEditDetailsSchema, blockHelperSchema, eraseSchema, optionalReasonSchema, reasonSchema, recordConsentSchema, suspendSchema, updateHelperSchema, withdrawConsentSchema } from "../validations/users.validation";
 import { validateBody } from "../middleware/validate.middleware";
 import { changeMyPassword, confirmMyEmailChange, getMyAccount, requestMyEmailChange } from "../controllers/adminAccount.controller";
@@ -253,6 +255,11 @@ router.get("/team", listTeam);
 router.post("/team", validateBody(addHelperSchema), addHelper);
 router.patch("/team/:id", validateBody(updateHelperSchema), updateHelper);
 router.delete("/team/:id", removeHelper);
+
+// Ads Manager (Super Admin only: "ads" isn't in src/config/adminAccess.ts)
+router.get("/ads", listAdsAdmin);
+router.post("/ads/brand-banner", validateBody(brandBannerSchema), brandBannerAdmin);
+router.put("/ads/:slot/:device", validateBody(saveAdSchema), saveAdAdmin);
 router.post("/team/:id/block", validateBody(blockHelperSchema), blockHelper);
 router.post("/team/:id/unblock", unblockHelper);
 router.get("/activity", listActivity);
