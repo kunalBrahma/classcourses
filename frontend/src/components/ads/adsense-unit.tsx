@@ -16,8 +16,13 @@ export function AdsenseUnit({ unit, width, height }: { unit: { client: string; s
   const ref = useRef<HTMLModElement>(null);
   useEffect(() => {
     const el = ref.current;
-    // Once per unit; a hidden unit (other device, no-ads page) has no width and is skipped
-    if (!el || el.dataset.adsbygoogleStatus || el.offsetWidth === 0) return;
+    // Once per unit; a hidden unit (other device, no-ads page) has no width and is skipped.
+    // Our own mark goes on the element BEFORE the push: Google sets its status only
+    // after its script runs, so a second effect run (React's dev double-run, or a
+    // screen Next kept hidden and shows again) would otherwise push a second time
+    // for the same <ins> → "All 'ins' elements … already have ads in them".
+    if (!el || el.dataset.ccPushed || el.dataset.adsbygoogleStatus || el.offsetWidth === 0) return;
+    el.dataset.ccPushed = "1";
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {

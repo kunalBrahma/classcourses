@@ -5,7 +5,8 @@ import * as Sentry from "@sentry/nextjs";
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   // Off when no DSN was set at build time (local checkouts without it)
-  enabled: Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN),
+  // Production builds only: dev-server errors were filling the issue list
+  enabled: Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN) && process.env.NODE_ENV === "production",
   environment: process.env.NODE_ENV,
   release: process.env.NEXT_PUBLIC_SENTRY_RELEASE,
   // Every trace locally; 10% in production (raise or lower with traffic)

@@ -838,7 +838,7 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
 
 ### Error monitoring: Sentry (27 Nov 2026)
 - Org **Sitemaker Lab** (`sitemaker-lab-pr`, EU), projects `classcourse-server`, `classcourse-frontend`,
-  `classcourse-admin`. Off when the DSN is unset (tests, fresh checkouts).
+  `classcourse-admin`. On in production builds only (off in dev, tests, and when the DSN is unset).
 - API: `src/instrument.ts`, imported FIRST in `src/server.ts`; `Sentry.setupExpressErrorHandler(app)`
   before our error handler in `app.ts` (4xx not reported). Env: `SENTRY_DSN`, `SENTRY_RELEASE`
   (prod: `docker-compose.prod.yml`, release = image tag).
