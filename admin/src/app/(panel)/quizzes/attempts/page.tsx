@@ -93,7 +93,7 @@ function AttemptsList() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Tabs value={status} onValueChange={(v) => set({ status: v === "all" ? null : v })}>
-          <TabsList className="h-auto flex-wrap justify-start">
+          <TabsList className="group-data-horizontal/tabs:h-auto flex-wrap justify-start">
             <TabsTrigger value="all" className="h-9 px-3">All</TabsTrigger>
             <TabsTrigger value="PASSED" className="h-9 px-3">Passed</TabsTrigger>
             <TabsTrigger value="FAILED" className="h-9 px-3">Failed</TabsTrigger>

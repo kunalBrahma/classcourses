@@ -211,7 +211,7 @@ export default function MessagesPage() {
             setPage(1);
           }}
         >
-          <TabsList className="h-auto flex-wrap justify-start">
+          <TabsList className="group-data-horizontal/tabs:h-auto flex-wrap justify-start">
             {TABS.map((t) => (
               <TabsTrigger key={t.value} value={t.value} className="h-9 px-3">
                 {t.label}

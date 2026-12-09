@@ -343,7 +343,7 @@ function OrdersList() {
       </div>
 
       <Tabs value={status} onValueChange={(v) => update({ status: v === "all" ? null : v, page: null })}>
-        <TabsList className="h-auto flex-wrap justify-start">
+        <TabsList className="group-data-horizontal/tabs:h-auto flex-wrap justify-start">
           <TabsTrigger value="all" className="h-9 px-3">All</TabsTrigger>
           <TabsTrigger value="PAID" className="h-9 px-3">Paid</TabsTrigger>
           <TabsTrigger value="CREATED" className="h-9 px-3">Awaiting payment</TabsTrigger>

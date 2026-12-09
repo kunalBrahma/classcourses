@@ -160,7 +160,7 @@ function SubjectsBrowser() {
 
       {mediums && mediumId && (
         <Tabs value={mediumId} onValueChange={(v) => setSelection({ medium: v })}>
-          <TabsList className="h-auto max-w-full flex-wrap justify-start">
+          <TabsList className="group-data-horizontal/tabs:h-auto max-w-full flex-wrap justify-start">
             {mediums.map((m) => (
               <TabsTrigger key={m.id} value={m.id} className="h-9 px-3">
                 {m.name}

@@ -162,7 +162,7 @@ function ChapterEditor() {
       </div>
 
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="h-auto w-full justify-start overflow-x-auto sm:w-auto">
+        <TabsList className="group-data-horizontal/tabs:h-auto w-full justify-start overflow-x-auto sm:w-auto">
           <TabsTrigger value="about" className="h-9 px-3">About</TabsTrigger>
           <TabsTrigger value="qa" className="h-9 px-3">
             Q&amp;A <span className="ml-1 text-xs text-muted-foreground tabular-nums">{qaCount}</span>

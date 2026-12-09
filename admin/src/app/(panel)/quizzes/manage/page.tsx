@@ -208,7 +208,7 @@ function QuizList() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Tabs value={status} onValueChange={(v) => set({ status: v === "all" ? null : v })}>
-          <TabsList className="h-auto flex-wrap justify-start">
+          <TabsList className="group-data-horizontal/tabs:h-auto flex-wrap justify-start">
             {TABS.map((t) => (
               <TabsTrigger key={t.value} value={t.value} className="h-9 px-3">
                 {t.label}
