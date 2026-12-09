@@ -78,7 +78,7 @@ export function AdFrame({
       aria-hidden={filled ? undefined : true}
       data-ad-pending={filled ? undefined : ""}
       data-ad-ready={filled ? "" : undefined}
-      className={cn("mx-auto w-full", filled ? className : "pointer-events-none absolute !m-0 h-px overflow-hidden opacity-0")}
+      className={cn("mx-auto w-full", filled ? className : "pointer-events-none absolute left-0 !m-0 h-px overflow-hidden opacity-0")}
       style={{ maxWidth: width }}
     >
       {label}
