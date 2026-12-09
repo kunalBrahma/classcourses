@@ -26,21 +26,28 @@ export const adFrameCsp = (ancestors: string[] | "*") =>
     `frame-ancestors ${ancestors === "*" ? "*" : ancestors.join(" ")}`,
   ].join("; ");
 
-// Tells the page when the ad has actually drawn something (an element of at
-// least 40×20 px inside the frame), so the site shows the slot only then and an
-// empty or blocked ad leaves no blank box. Sends nothing else.
+// Tells the page when the ad has actually drawn something, so the site shows the
+// slot only then and an empty or blocked ad leaves no blank box. "Something" is a
+// visible picture, frame, video or text of at least 40×20 px. Not counted: see-through
+// layers (a Popunder code covers the slot with an invisible click link) and floating
+// (fixed) layers (a Social Bar pins itself to a screen corner): those formats aren't
+// banners and must not open a slot. Sends nothing else.
 const REPORTER =
-  "<script>(function(){var done=false,n=0;function seen(){var b=document.body;if(!b)return false;var a=b.getElementsByTagName('*');" +
+  "<script>(function(){var done=false,n=0;" +
+  "function hidden(e){for(;e&&e!==document.body;e=e.parentElement){var c=getComputedStyle(e);if(+c.opacity<0.1||c.visibility==='hidden'||c.position==='fixed')return true}return false}" +
+  "function drawn(e){if(/^(IMG|IFRAME|VIDEO|CANVAS|svg|OBJECT|EMBED)$/.test(e.tagName))return true;if(getComputedStyle(e).backgroundImage!=='none')return true;" +
+  "for(var c=e.firstChild;c;c=c.nextSibling)if(c.nodeType===3&&c.nodeValue.trim())return true;return false}" +
+  "function seen(){var b=document.body;if(!b)return false;var a=b.getElementsByTagName('*');" +
   "for(var i=0;i<a.length;i++){var e=a[i];if(/^(SCRIPT|STYLE|NOSCRIPT|LINK|META|BR)$/.test(e.tagName))continue;var r=e.getBoundingClientRect();" +
-  "if(r.width>=40&&r.height>=20&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight)return true}return false}" +
+  "if(r.width>=40&&r.height>=20&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight&&drawn(e)&&!hidden(e))return true}return false}" +
   "var t=setInterval(function(){n++;if(!done&&seen()){done=true;parent.postMessage({ccAd:'filled'},'*')}if(done||n>=120)clearInterval(t)},500)})()</script>";
 
-/** The ad document: no margins, links open in a new tab, our reporter first. */
+/** The ad document: no margins, banners centred, links open in a new tab, our reporter first. */
 export const buildAdDoc = (html: string, width: number, height: number) =>
   "<!DOCTYPE html>" +
   '<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
   '<meta name="robots" content="noindex"><base target="_blank">' +
-  `<style>html,body{margin:0;padding:0;overflow:hidden;width:${width}px;height:${height}px;background:transparent}</style>` +
+  `<style>html,body{margin:0;padding:0;overflow:hidden;width:${width}px;height:${height}px;background:transparent;text-align:center}</style>` +
   "</head><body>" +
   REPORTER +
   html.replace(/^\s*<!doctype[^>]*>/i, "") +
