@@ -6,10 +6,11 @@ import { AD_FRAME_SANDBOX, API_ORIGIN, DEVICE_QUERY, adFrameUrl, type AdDevice }
 
 // A CODE ad (Adsterra…): the API's ad document in an iframe (see lib/ad-frame.ts).
 // - Only the screen's own device version is framed (no hidden copy loading ads).
-// - The slot stays collapsed (1 px, invisible, no margins, no label) until the
-//   frame reports the ad drew something, so an empty, blocked or slow ad never
-//   leaves a white box or a gap. It is not display:none, because ad scripts wait
-//   for their frame to be on screen before they draw.
+// - The slot stays collapsed (1 px, invisible, no margins, no label, and taken out
+//   of the layout with position:absolute, so it never holds a grid cell) until the
+//   frame reports the ad drew something. An empty, slow or ad-blocked ad (Brave,
+//   uBlock) never leaves a white box or a gap. It is not display:none, because ad
+//   scripts wait for their frame to be on screen before they draw.
 // - The ad is laid out at its slot size and scaled down on narrower screens.
 
 const useMatches = (query: string) =>
@@ -77,7 +78,7 @@ export function AdFrame({
       aria-hidden={filled ? undefined : true}
       data-ad-pending={filled ? undefined : ""}
       data-ad-ready={filled ? "" : undefined}
-      className={cn("mx-auto w-full", filled ? className : "pointer-events-none !m-0 h-px overflow-hidden opacity-0")}
+      className={cn("mx-auto w-full", filled ? className : "pointer-events-none absolute !m-0 h-px overflow-hidden opacity-0")}
       style={{ maxWidth: width }}
     >
       {label}
