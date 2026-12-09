@@ -42,17 +42,23 @@ export function AdFrame({
   const box = useRef<HTMLDivElement>(null);
   const iframe = useRef<HTMLIFrameElement>(null);
   const [scale, setScale] = useState(1);
-  const [filled, setFilled] = useState(false);
+  // The ad's drawn height, reported by the frame (0 = nothing drawn yet). Ads a bit
+  // taller than their slot (native ads with a caption) may grow it by up to 150 px.
+  const [drawnH, setDrawnH] = useState(0);
+  const filled = drawnH > 0;
+  const frameH = filled ? Math.min(Math.max(drawnH, height), height + 150) : height;
   const src = onDevice ? adFrameUrl(frame) : null;
 
   useEffect(() => {
     if (!src) return;
     const onMessage = (e: MessageEvent) => {
-      if (e.origin === API_ORIGIN && e.source === iframe.current?.contentWindow && (e.data as { ccAd?: string } | null)?.ccAd === "filled") setFilled(true);
+      if (e.origin !== API_ORIGIN || e.source !== iframe.current?.contentWindow) return;
+      const d = e.data as { ccAd?: string; h?: unknown } | null;
+      if (d?.ccAd === "filled") setDrawnH(typeof d.h === "number" && d.h > 0 ? d.h : height);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [src]);
+  }, [src, height]);
 
   useEffect(() => {
     const el = box.current;
@@ -75,17 +81,17 @@ export function AdFrame({
       style={{ maxWidth: width }}
     >
       {label}
-      <div ref={box} className="w-full overflow-hidden" style={{ height: Math.ceil(height * scale) }}>
+      <div ref={box} className="w-full overflow-hidden" style={{ height: Math.ceil(frameH * scale) }}>
         <iframe
           ref={iframe}
           src={src}
           sandbox={AD_FRAME_SANDBOX}
           title="Advertisement"
           width={width}
-          height={height}
+          height={frameH}
           loading="lazy"
           tabIndex={filled ? undefined : -1}
-          className="block origin-top-left border-0"
+          className="block origin-top-left rounded-lg border-0"
           style={{ transform: scale < 1 ? `scale(${scale})` : undefined, colorScheme: "light" }}
         />
       </div>

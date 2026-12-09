@@ -64,7 +64,7 @@ describe("ads manager", () => {
     expect(frame.type).toBe("text/html");
     expect(frame.text).toContain(other);
     expect(frame.text).toContain("ccAd"); // the "filled" reporter
-    expect(frame.text).toContain("width:320px;height:50px");
+    expect(frame.text).toContain("width:320px;min-height:50px");
     // Framable by our own apps only; no Helmet "deny framing"
     expect(frame.headers["x-frame-options"]).toBeUndefined();
     expect(frame.headers["content-security-policy"]).toMatch(/frame-ancestors /);
