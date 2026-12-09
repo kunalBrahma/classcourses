@@ -8,8 +8,9 @@ import { AppError } from "../utils/AppError";
 //
 // SAFETY: ad CODE is stored raw. The site never puts it into the page: AdSense
 // snippets are read for their ids (parseAdsenseCode) and rendered natively with
-// the children's tags; any other code only runs in a sealed iframe
-// (frontend/src/components/ads). Never sanitise it into, or render it as, HTML.
+// the children's tags; any other code only runs in the ad frame document the API
+// serves from its own origin (utils/adFrame.ts, GET /api/ad-frame/:slot/:device),
+// framed by the site. Never sanitise it into, or render it as, HTML on the site.
 
 export const AD_CODE_MAX_BYTES = 50 * 1024;
 
@@ -133,6 +134,7 @@ export const saveAdPlacement = async (slotKey: string, device: AdDevice, input: 
     create: { slotKey, device, ...result.data, updatedById: actorId },
     update: { ...result.data, updatedById: actorId },
   });
+  frameCache.clear();
   return { placement, before };
 };
 
@@ -156,6 +158,7 @@ export const applyBrandBanner = async (
       })
     )
   );
+  frameCache.clear();
   return targets.length;
 };
 
@@ -163,7 +166,8 @@ export const applyBrandBanner = async (
 
 export type PublicAd =
   | { kind: "ADSENSE"; width: number; height: number; adsense: AdsenseUnit }
-  | { kind: "CODE"; width: number; height: number; html: string }
+  // The code itself never goes to the page: the site frames `frame` (a path on this API)
+  | { kind: "CODE"; width: number; height: number; frame: string }
   | { kind: "IMAGE"; width: number; height: number; imageUrl: string; imageWidth: number | null; imageHeight: number | null; linkUrl: string | null; sponsorName: string | null }
   | { kind: "TEXT"; width: number; height: number; heading: string; description: string | null; linkUrl: string | null; sponsorName: string | null };
 
@@ -177,7 +181,7 @@ export const publicAds = async (): Promise<Record<string, PublicAd>> => {
     const key = `${r.slotKey}:${r.device}`;
     if (r.kind === "CODE" && r.code) {
       const adsense = parseAdsenseCode(r.code);
-      out[key] = adsense ? { kind: "ADSENSE", ...size, adsense } : { kind: "CODE", ...size, html: r.code };
+      out[key] = adsense ? { kind: "ADSENSE", ...size, adsense } : { kind: "CODE", ...size, frame: `/api/ad-frame/${r.slotKey}/${r.device}?v=${r.updatedAt.getTime()}` };
     } else if (r.kind === "IMAGE" && r.imageUrl) {
       out[key] = { kind: "IMAGE", ...size, imageUrl: r.imageUrl, imageWidth: r.imageWidth, imageHeight: r.imageHeight, linkUrl: r.linkUrl, sponsorName: r.sponsorName };
     } else if (r.kind === "TEXT" && r.heading) {
@@ -185,4 +189,27 @@ export const publicAds = async (): Promise<Record<string, PublicAd>> => {
     }
   }
   return out;
+};
+
+// ---- Ad frame (CODE ads that aren't AdSense) ---------------------------------
+
+// Each page view frames up to a few of these, so the code is kept in memory for
+// 30 s instead of a database read per frame. A save shows within that time (and
+// the site's frame link carries the ad's version, so browsers never reuse old code).
+const FRAME_TTL_MS = 30_000;
+const frameCache = new Map<string, { at: number; code: string | null }>();
+
+/** The raw code a slot's ad frame runs, or null (off, empty, AdSense or another kind). */
+export const adFrameCode = async (slotKey: string, device: AdDevice): Promise<{ code: string; width: number; height: number } | null> => {
+  const size = slotSize(slotKey, device);
+  if (!size) return null;
+  const key = `${slotKey}:${device}`;
+  let hit = frameCache.get(key);
+  if (!hit || Date.now() - hit.at > FRAME_TTL_MS) {
+    const row = await prisma.adPlacement.findFirst({ where: { slotKey, device, enabled: true, kind: "CODE" }, select: { code: true } });
+    const code = row?.code && !parseAdsenseCode(row.code) ? row.code : null;
+    hit = { at: Date.now(), code };
+    frameCache.set(key, hit);
+  }
+  return hit.code ? { code: hit.code, ...size } : null;
 };

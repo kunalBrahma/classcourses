@@ -1,0 +1,47 @@
+// Ads Manager: the document an ad CODE slot (Adsterra, any non-AdSense HTML/JS)
+// runs in. It is served from the API's own origin (GET /api/ad-frame/...) and
+// framed by the site, because ad networks like Adsterra need a real origin:
+// their scripts use localStorage/sessionStorage, which throw in an opaque-origin
+// srcdoc sandbox, so they loaded but never drew anything (found 9 Dec 2026).
+//
+// SAFETY: the API origin holds nothing to steal (no cookies: sign-in tokens are
+// bearer tokens in the SITE's localStorage, a different origin), so ad code here
+// is still walled off from students' sessions. Never serve this document from the
+// site's or the admin's own origin, and never set cookies on the API origin.
+
+/** Content-Security-Policy for the ad document. Ads need the internet (scripts,
+ * pictures, click tracking), so https is allowed; forms, plain http and being
+ * framed by anyone but our own apps are not. */
+export const adFrameCsp = (ancestors: string[] | "*") =>
+  [
+    "default-src https: data: blob:",
+    "script-src https: 'unsafe-inline' 'unsafe-eval'",
+    "style-src https: 'unsafe-inline'",
+    "img-src https: data: blob:",
+    "media-src https: data: blob:",
+    "frame-src https:",
+    "connect-src https:",
+    "form-action 'none'",
+    "base-uri 'none'",
+    `frame-ancestors ${ancestors === "*" ? "*" : ancestors.join(" ")}`,
+  ].join("; ");
+
+// Tells the page when the ad has actually drawn something (an element of at
+// least 40×20 px inside the frame), so the site shows the slot only then and an
+// empty or blocked ad leaves no blank box. Sends nothing else.
+const REPORTER =
+  "<script>(function(){var done=false,n=0;function seen(){var b=document.body;if(!b)return false;var a=b.getElementsByTagName('*');" +
+  "for(var i=0;i<a.length;i++){var e=a[i];if(/^(SCRIPT|STYLE|NOSCRIPT|LINK|META|BR)$/.test(e.tagName))continue;var r=e.getBoundingClientRect();" +
+  "if(r.width>=40&&r.height>=20&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight)return true}return false}" +
+  "var t=setInterval(function(){n++;if(!done&&seen()){done=true;parent.postMessage({ccAd:'filled'},'*')}if(done||n>=120)clearInterval(t)},500)})()</script>";
+
+/** The ad document: no margins, links open in a new tab, our reporter first. */
+export const buildAdDoc = (html: string, width: number, height: number) =>
+  "<!DOCTYPE html>" +
+  '<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+  '<meta name="robots" content="noindex"><base target="_blank">' +
+  `<style>html,body{margin:0;padding:0;overflow:hidden;width:${width}px;height:${height}px;background:transparent}</style>` +
+  "</head><body>" +
+  REPORTER +
+  html.replace(/^\s*<!doctype[^>]*>/i, "") +
+  "</body></html>";

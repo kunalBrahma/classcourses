@@ -1,36 +1,25 @@
-// Ads Manager: the sealed box for ad CODE that isn't AdSense (Adsterra, any
-// HTML/JS). SAFETY: raw third-party code. It must only run as the srcdoc of an
-// <iframe sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox
-// allow-top-navigation-by-user-activation"> — NEVER with allow-same-origin
-// (the site's sign-in tokens are in localStorage). The admin has an identical
-// copy in admin/src/lib/ad-frame.ts: keep the two in step.
+import { API_URL } from "@/lib/api";
+
+// Ads Manager: ad CODE that isn't AdSense (Adsterra, any HTML/JS) runs in a
+// document the API serves from ITS OWN origin (backend src/utils/adFrame.ts),
+// framed here. Ad networks need a real origin (their scripts use localStorage);
+// in the old srcdoc sandbox (opaque origin) they loaded but drew nothing.
 //
-// Unlike question figures, ads need the internet (their scripts, images and
-// click tracking), so https is allowed; forms and plain http are not.
+// SAFETY: allow-same-origin here grants the API's origin, never the site's, so the
+// students' sign-in tokens (the site's localStorage) stay out of reach. Never frame
+// ad code from the site's own origin: adFrameUrl refuses it.
 
-const CSP = [
-  "default-src https: data: blob:",
-  "script-src https: 'unsafe-inline' 'unsafe-eval'",
-  "style-src https: 'unsafe-inline'",
-  "img-src https: data: blob:",
-  "media-src https: data: blob:",
-  "frame-src https:",
-  "connect-src https:",
-  "form-action 'none'",
-  "base-uri 'none'",
-].join("; ");
+export const AD_FRAME_SANDBOX =
+  "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation";
 
-/** The iframe document: our CSP first, links open in a new tab, no margins. */
-export const buildAdDoc = (html: string, width: number, height: number) =>
-  "<!DOCTYPE html>" +
-  `<meta http-equiv="Content-Security-Policy" content="${CSP}">` +
-  '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-  '<base target="_blank">' +
-  `<style>html,body{margin:0;padding:0;overflow:hidden;width:${width}px;height:${height}px}</style>` +
-  html.replace(/^\s*<!doctype[^>]*>/i, "");
+export const API_ORIGIN = new URL(API_URL).origin;
 
-export const AD_FRAME_SANDBOX = "allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation";
+/** The full link to a slot's ad frame, or null if it would share the site's origin. */
+export const adFrameUrl = (frame: string) => {
+  if (typeof window !== "undefined" && window.location.origin === API_ORIGIN) return null;
+  return `${API_ORIGIN}${frame}`;
+};
 
-/** True when the pasted code is a Google AdSense unit (rendered natively, not in the box). */
-export const isAdsenseCode = (code: string) =>
-  /class=["'][^"']*\badsbygoogle\b/.test(code) && /data-ad-client=["']ca-pub-\d{10,20}["']/.test(code) && /data-ad-slot=["']\d{5,20}["']/.test(code);
+/** Phones are < 768 px (the slots' MOBILE ads), wider screens DESKTOP. */
+export const DEVICE_QUERY = { DESKTOP: "(min-width: 768px)", MOBILE: "(max-width: 767.98px)" } as const;
+export type AdDevice = keyof typeof DEVICE_QUERY;

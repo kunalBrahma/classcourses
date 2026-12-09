@@ -14,7 +14,7 @@ export function BlogCard({ post }: { post: Card }) {
           // eslint-disable-next-line @next/next/no-img-element -- admin upload on the public bucket, already resized
           <img src={post.coverImageUrl} alt={post.coverAlt} loading="lazy" className="absolute inset-0 size-full object-cover" />
         ) : (
-          <PenLineIcon className="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-brand-ink/50" aria-hidden="true" />
+          <PenLineIcon className="absolute left-1/2 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 text-brand-ink/50 dark:text-brand-cream/50" aria-hidden="true" />
         )}
       </span>
       <span className="flex flex-1 flex-col gap-1.5 p-4">

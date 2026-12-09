@@ -2,8 +2,9 @@
 // HTML/JS). SAFETY: raw third-party code. It must only run as the srcdoc of an
 // <iframe sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox
 // allow-top-navigation-by-user-activation"> — NEVER with allow-same-origin
-// (the site's sign-in tokens are in localStorage). The student site has an identical
-// copy in frontend/src/lib/ad-frame.ts: keep the two in step.
+// (the admin's sign-in tokens are in localStorage). Preview only: the student site
+// frames the API's own ad document instead (backend src/utils/adFrame.ts), because
+// ad networks need a real origin and draw nothing in this sealed box.
 //
 // Unlike question figures, ads need the internet (their scripts, images and
 // click tracking), so https is allowed; forms and plain http are not.

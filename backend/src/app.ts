@@ -17,6 +17,7 @@ import notesRoutes from "./routes/notes.routes";
 import paymentsRoutes from "./routes/payments.routes";
 import { apiLimiter } from "./middleware/rateLimiter";
 import { cashfreeWebhook, razorpayWebhook } from "./controllers/payments.controller";
+import { getAdFrame } from "./controllers/ads.controller";
 import { globalErrorHandler, notFoundHandler } from "./middleware/error.middleware";
 import prisma from "./config/prisma";
 
@@ -45,6 +46,10 @@ app.post("/api/payments/webhook/cashfree", express.raw({ type: "*/*", limit: "1m
 
 // 3 MB: bulk question imports (Assamese text is ~3 bytes/char in UTF-8) exceed the 100 kB default.
 app.use(express.json({ limit: "3mb" }));
+
+// The document a CODE ad (Adsterra…) runs in, framed by the site: before the
+// backstop, because every page view frames a few (cached in memory, cheap).
+app.get("/api/ad-frame/:slot/:device", getAdFrame);
 
 // Whole-API backstop (per IP); each sensitive route adds its own tighter limit.
 app.use("/api", apiLimiter);

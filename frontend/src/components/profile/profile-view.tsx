@@ -211,7 +211,7 @@ export function ProfileView() {
             {unfinished.map((a) => (
               <li key={a.id}>
                 <Link href={quizHref(a.id)} className="card-3d lift flex items-center gap-3 rounded-2xl p-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[image:var(--header-bg)] text-brand-ink" aria-hidden="true">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[image:var(--header-bg)] text-brand-ink dark:text-brand-cream" aria-hidden="true">
                     <PlayIcon className="size-5 fill-current" />
                   </span>
                   <span className="min-w-0 flex-1">

@@ -46,7 +46,7 @@ describe("ads manager", () => {
     expect((await publicAds())["class_title:DESKTOP"]).toBeUndefined();
   });
 
-  it("AdSense code is read for its ids (shown natively); other code goes to the sealed frame as-is", async () => {
+  it("AdSense code is read for its ids (shown natively); other code runs in the API's ad frame", async () => {
     expect(parseAdsenseCode(ADSENSE)).toEqual({ client: "ca-pub-9825411629751712", slot: "1234567890", format: "auto", fullWidth: true });
     expect(parseAdsenseCode('<script src="https://ads.example.com/x.js"></script>')).toBeNull();
     await put("footer_above", "desktop", { enabled: true, kind: "CODE", code: ADSENSE });
@@ -54,8 +54,29 @@ describe("ads manager", () => {
     await put("footer_above", "mobile", { enabled: true, kind: "CODE", code: other });
     const ads = await publicAds();
     expect(ads["footer_above:DESKTOP"]).toEqual({ kind: "ADSENSE", width: 970, height: 90, adsense: { client: "ca-pub-9825411629751712", slot: "1234567890", format: "auto", fullWidth: true } });
-    expect(ads["footer_above:MOBILE"]).toEqual({ kind: "CODE", width: 320, height: 50, html: other });
-    expect(JSON.stringify(ads)).not.toMatch(/updatedById/);
+    // The raw code never goes to the page, only the frame's link (with the ad's version)
+    expect(ads["footer_above:MOBILE"]).toMatchObject({ kind: "CODE", width: 320, height: 50 });
+    expect(ads["footer_above:MOBILE"].frame).toMatch(/^\/api\/ad-frame\/footer_above\/MOBILE\?v=\d+$/);
+    expect(JSON.stringify(ads)).not.toMatch(/updatedById|ads\.example/);
+
+    const frame = await api().get(ads["footer_above:MOBILE"].frame);
+    expect(frame.status).toBe(200);
+    expect(frame.type).toBe("text/html");
+    expect(frame.text).toContain(other);
+    expect(frame.text).toContain("ccAd"); // the "filled" reporter
+    expect(frame.text).toContain("width:320px;height:50px");
+    // Framable by our own apps only; no Helmet "deny framing"
+    expect(frame.headers["x-frame-options"]).toBeUndefined();
+    expect(frame.headers["content-security-policy"]).toMatch(/frame-ancestors /);
+    expect(frame.headers["content-security-policy"]).toMatch(/form-action 'none'/);
+    expect(frame.headers["set-cookie"]).toBeUndefined();
+
+    // AdSense, unknown slots/devices and switched-off ads have no frame
+    expect((await api().get("/api/ad-frame/footer_above/DESKTOP")).status).toBe(404);
+    expect((await api().get("/api/ad-frame/nope/MOBILE")).status).toBe(404);
+    expect((await api().get("/api/ad-frame/footer_above/TABLET")).status).toBe(404);
+    await put("footer_above", "mobile", { enabled: false, kind: "CODE", code: other });
+    expect((await api().get("/api/ad-frame/footer_above/MOBILE")).status).toBe(404);
   });
 
   it("a brand banner fills several slots at once", async () => {

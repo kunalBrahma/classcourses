@@ -13,8 +13,8 @@ export async function AdSlot({ slot, className }: { slot: string; className?: st
   if (!desktop && !mobile) return null;
   return (
     <>
-      {desktop && <AdView ad={desktop} className={cn("max-md:hidden", className)} />}
-      {mobile && <AdView ad={mobile} className={cn("md:hidden", className)} />}
+      {desktop && <AdView ad={desktop} device="DESKTOP" className={cn("max-md:hidden", className)} />}
+      {mobile && <AdView ad={mobile} device="MOBILE" className={cn("md:hidden", className)} />}
     </>
   );
 }

@@ -11,8 +11,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 interface ConfirmOptions {
   title: string;
@@ -58,8 +56,11 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             <AlertDialogCancel className="h-10" onClick={() => close(false)}>
               {options?.cancelLabel ?? "Cancel"}
             </AlertDialogCancel>
+            {/* The variant prop, not merged classes: Slot only concatenates classes, so the
+                default amber and the red fought and the button looked faded on phones. */}
             <AlertDialogAction
-              className={cn("h-10", options?.destructive && buttonVariants({ variant: "destructive" }), options?.destructive && "h-10")}
+              variant={options?.destructive ? "destructive" : "default"}
+              className="h-10"
               onClick={() => close(true)}
             >
               {options?.confirmLabel ?? "Confirm"}

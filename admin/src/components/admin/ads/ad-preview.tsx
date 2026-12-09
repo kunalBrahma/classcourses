@@ -48,6 +48,7 @@ export function AdPreview({ draft, size }: { draft: AdDraft; size: AdSize }) {
             <span>Google approval ke baad dikhega (shows after Google approves the site, never in the admin)</span>
           </Box>
         ) : (
+          <>
           <iframe
             key={draft.code}
             srcDoc={buildAdDoc(draft.code, size.width, size.height)}
@@ -58,6 +59,10 @@ export function AdPreview({ draft, size }: { draft: AdDraft; size: AdSize }) {
             height={size.height}
             className="block max-w-full border-0 bg-white"
           />
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            Ad networks like Adsterra often stay blank in this preview. After saving, the site shows them in their own frame.
+          </p>
+          </>
         )}
       </div>
       <p className="mt-2 text-[11px] text-muted-foreground">

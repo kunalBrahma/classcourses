@@ -37,7 +37,7 @@ async function BlogResults({ searchParams }: { searchParams: PageProps<"/blog">[
           {[{ name: "All", slug: null as string | null }, ...data.categories].map((c) => {
             const active = c.slug === category;
             return (
-              <Link key={c.slug ?? "all"} href={href(c.slug)} aria-current={active ? "page" : undefined} className={cn(chip, active ? "border-transparent bg-[image:var(--header-bg)] text-brand-ink" : "bg-card hover:bg-accent")}>
+              <Link key={c.slug ?? "all"} href={href(c.slug)} aria-current={active ? "page" : undefined} className={cn(chip, active ? "press-3d border-transparent" : "bg-card hover:bg-accent")}>
                 {c.name}
               </Link>
             );

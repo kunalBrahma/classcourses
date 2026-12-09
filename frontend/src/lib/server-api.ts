@@ -603,7 +603,8 @@ export async function getCurrentYear(): Promise<number> {
 // Enabled ads only, keyed "<slot>:DESKTOP|MOBILE". Rules: backend ads.service.ts.
 export type PublicAd =
   | { kind: "ADSENSE"; width: number; height: number; adsense: { client: string; slot: string; format: string | null; fullWidth: boolean } }
-  | { kind: "CODE"; width: number; height: number; html: string }
+  // `frame`: a path on the API (its ad document); the raw code never reaches the page
+  | { kind: "CODE"; width: number; height: number; frame: string }
   | { kind: "IMAGE"; width: number; height: number; imageUrl: string; imageWidth: number | null; imageHeight: number | null; linkUrl: string | null; sponsorName: string | null }
   | { kind: "TEXT"; width: number; height: number; heading: string; description: string | null; linkUrl: string | null; sponsorName: string | null };
 

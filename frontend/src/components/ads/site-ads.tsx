@@ -57,8 +57,8 @@ async function StickyInner() {
   if (!ad) return null;
   return (
     <AdRouteGate>
-      <StickyAd>
-        <AdView ad={ad} />
+      <StickyAd waitForFill={ad.kind === "CODE" || ad.kind === "ADSENSE"}>
+        <AdView ad={ad} device="MOBILE" />
       </StickyAd>
     </AdRouteGate>
   );

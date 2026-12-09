@@ -828,8 +828,15 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
   or right next to Prev/Next, Download or Pay.
 - **Code ads:** AdSense units are recognised (`parseAdsenseCode`) and rendered natively by `AdsenseUnit`
   with `data-tag-for-age-treatment="1"`; `AdsenseHead` asks for non-personalised ads before any push.
-  **Any other code runs only in the sealed iframe** (`buildAdDoc` in `src/lib/ad-frame.ts`, both apps,
-  identical): never add `allow-same-origin`, never render ad code into the page.
+  **Any other code (Adsterra…) runs only in the API's ad frame** (9 Dec 2026): `GET /api/ad-frame/:slot/:device`
+  (`backend/src/utils/adFrame.ts`, registered before the `/api` backstop, code cached 30 s) serves the document from
+  the **API's own origin**; the public list sends only `frame` (path + `?v=`), never the code. Ad networks need a real
+  origin (they use localStorage), so the old srcdoc sandbox drew nothing. The site's `AdFrame` may use
+  `allow-same-origin` ONLY because the origin is the API's (no cookies there; `adFrameUrl` refuses the site's own
+  origin). Never serve ad code from the site/admin origin, never set cookies on the API, never render ad code into the
+  page. The frame's CSP `frame-ancestors` = `CORS_ORIGIN`. **No empty boxes:** a slot stays collapsed (1 px,
+  `data-ad-pending`) until the frame posts `{ccAd:"filled"}`; only the screen's own device version is framed; AdSense
+  `unfilled` hides its slot; the sticky bar waits too. The admin preview keeps its srcdoc copy (preview only).
 - **AdSense verification:** `adsense` setting (public): head script + `google-adsense-account` meta (root
   layout) and `/ads.txt` (`app/ads.txt/route.ts`). Keep **Auto ads OFF** in AdSense (they can't carry the
   children's tag). The sticky phone ad sets `--sticky-ad-h` so the WhatsApp button moves above it.
