@@ -127,7 +127,12 @@ export async function apiJson<T>(path: string, options: RequestInit & { json?: u
   } catch {
     throw new ApiError(0, "Can't reach the server. Check your connection and try again.");
   }
-  const data = await res.json().catch(() => ({}));
+  const data = await res.json().catch(() => {
+    // A reply cut off on the way (weak connection) isn't an empty success:
+    // pages would crash on the missing fields.
+    if (res.ok) throw new ApiError(0, "The server's reply was cut off. Check your connection and try again.");
+    return {};
+  });
   if (!res.ok) {
     const details = data.details as Record<string, string[]> | undefined;
     const fieldText = details

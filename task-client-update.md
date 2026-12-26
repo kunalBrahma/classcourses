@@ -323,6 +323,15 @@ Checked the PDF line by line after Phase 15. Two user-management gaps fixed:
 
 Still needs the client or go-live: Cashfree sandbox run with the client's keys (Q8, and rotate the exposed keys); the Founder's own Super Admin account on production; publishing the policy pages after the lawyer (Q9); Refer and Earn coins (Q7); MCQs supplied as PDF must be typed or put in a spreadsheet (the importer reads spreadsheets); Cashfree checkout branding in Cashfree's dashboard; written cost and time (Q10); Q3, Q12, Q13.
 
+## Client fixes and Sentry clean-up (26 Dec 2026)
+- [x] Signed-in students: `/register` and `/login` show "You're signed in" (Continue learning, My profile, Sign out); About shows "My profile" instead of "Join free"
+- [x] Classes can be marked "This is not a class": out of sign-up, profile and Start Quiz lists, shown under "More to Explore"
+- [x] Live site ran out of memory (54 restarts since 9 Dec): smaller Next caches, larger heap; reproduced and re-tested with a load-test database
+- [x] Admin quiz list: two queries instead of one per quiz, 30 per page
+- [x] Sentry: validation errors no longer reported, blocked cookies no longer crash a page, cut-off replies show a message
+- [ ] After deploy: Admin → Catalog → Classes → মহৎ লোকৰ বাণী → Edit → switch on "This is not a class"
+- [ ] The client's message said 3 problems but listed 2: ask for the third
+
 ---
 
 ## Open questions for the client (answers change what we build)

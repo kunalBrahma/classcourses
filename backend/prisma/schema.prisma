@@ -319,6 +319,9 @@ model ClassLevel {
   slug          String         @unique
   order         Int            @default(0)
   isActive      Boolean        @default(true)
+  // Not a class students study in (e.g. a collection of quotes): left out of every
+  // "choose your class" list, shown in its own section on the student site.
+  isCollection  Boolean        @default(false)
   subjects      Subject[]
   quizzes       Quiz[]
   users         User[]

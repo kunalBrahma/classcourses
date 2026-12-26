@@ -7,7 +7,7 @@ import { asyncHandler } from "../utils/asyncHandler";
 import { coinSummary, refreshCoins } from "../services/coin.service";
 import { accessState, requestConsent } from "../services/consent.service";
 import { requireSetting } from "../services/settings.service";
-import { parseDateOfBirth, profileStatus, requireActiveClass, requireActiveDistrict } from "../services/profile.service";
+import { parseDateOfBirth, profileStatus, requireActiveClass, requireActiveDistrict, studentClassWhere } from "../services/profile.service";
 
 export const getUsers = asyncHandler(async (req: Request, res: Response) => {
   const users = await prisma.user.findMany({
@@ -24,7 +24,7 @@ export const updateMyPreferences = asyncHandler(async (req: AuthRequest, res: Re
     if (!medium) throw new AppError(400, "Unknown medium");
   }
   if (classLevelId) {
-    const found = await prisma.classLevel.findFirst({ where: { id: classLevelId, isActive: true }, select: { id: true } });
+    const found = await prisma.classLevel.findFirst({ where: { id: classLevelId, ...studentClassWhere }, select: { id: true } });
     if (!found) throw new AppError(400, "Unknown class");
   }
   const user = await prisma.user.update({

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import express from "express";
 import cors from "cors";
 import request from "supertest";
+import { z } from "zod";
 import { envSchema } from "../src/config/env";
+import { isUnexpectedError } from "../src/utils/isUnexpectedError";
+import { AppError } from "../src/utils/AppError";
 import { api } from "./helpers";
 
 const base = {
@@ -66,5 +69,16 @@ describe("health checks", () => {
     const res = await api().get("/health/ready");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: "ok", database: "ok" });
+  });
+});
+
+describe("error monitoring", () => {
+  it("only unexpected errors are reported, not the student's typos", () => {
+    const zod = z.object({ email: z.string().email() }).safeParse({ email: "x" });
+    expect(isUnexpectedError(zod.error)).toBe(false);
+    expect(isUnexpectedError(new AppError(404, "Not found"))).toBe(false);
+    expect(isUnexpectedError(Object.assign(new Error("bad JSON"), { status: 400 }))).toBe(false);
+    expect(isUnexpectedError(new AppError(503, "Not set up"))).toBe(true);
+    expect(isUnexpectedError(new Error("timeout exceeded when trying to connect"))).toBe(true);
   });
 });

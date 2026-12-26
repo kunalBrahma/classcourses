@@ -112,6 +112,14 @@ export class ApiError extends Error {
   }
 }
 
+// A reply cut off on the way (weak connection) isn't an empty success: the page
+// would crash on the missing fields. An error reply without JSON is just "{}".
+const readBody = (res: Response) =>
+  res.json().catch(() => {
+    if (res.ok) throw new ApiError(0, "The answer from Class Course was cut off. Check your internet connection and try again.");
+    return {};
+  });
+
 // JSON helper: parses the body, throws ApiError with the backend's message on non-2xx.
 export async function apiJson<T>(path: string, options: RequestInit & { json?: unknown } = {}): Promise<T> {
   const { json, ...init } = options;
@@ -121,7 +129,7 @@ export async function apiJson<T>(path: string, options: RequestInit & { json?: u
   } catch {
     throw new ApiError(0, "Can't reach Class Course right now. Check your internet connection and try again.");
   }
-  const data = await res.json().catch(() => ({}));
+  const data = await readBody(res);
   if (!res.ok) throw new ApiError(res.status, data.error ?? `Something went wrong (${res.status})`, data.code);
   return data as T;
 }
@@ -139,7 +147,7 @@ export async function publicJson<T>(path: string, init: RequestInit & { json?: u
   } catch {
     throw new ApiError(0, "Can't reach Class Course right now. Check your internet connection and try again.");
   }
-  const data = await res.json().catch(() => ({}));
+  const data = await readBody(res);
   if (!res.ok) throw new ApiError(res.status, data.error ?? `Something went wrong (${res.status})`, data.code);
   return data as T;
 }

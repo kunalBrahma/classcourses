@@ -66,7 +66,7 @@ export function AnnouncementDialog({ target, onClose, onSaved }: { target: { ite
   }
 
   useEffect(() => {
-    apiJson<{ classes: { id: string; name: string }[] }>("/api/admin/classes").then((r) => setClasses(r.classes)).catch(() => undefined);
+    apiJson<{ classes: { id: string; name: string; isCollection: boolean }[] }>("/api/admin/classes").then((r) => setClasses(r.classes.filter((c) => !c.isCollection))).catch(() => undefined);
   }, []);
 
   const update = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));

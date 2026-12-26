@@ -14,7 +14,7 @@ import { ProfileFields } from "@/components/auth/profile-fields";
 import { dobString, draftProblem, EMPTY_DRAFT, normalisePhone, ProfileDraft, useProfileOptions } from "@/lib/profile";
 import { ApiError, publicJson } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { safeNext } from "../login/login-form";
+import { safeNext } from "@/lib/safe-next";
 import { InviteNote } from "@/components/auth/invite-note";
 import { referralFields } from "@/lib/referral";
 

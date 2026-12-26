@@ -7,6 +7,7 @@ import { ChevronRightIcon, Loader2Icon, LogInIcon, PlayIcon, TimerIcon, TrophyIc
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useSignedIn } from "@/components/site/account-menu";
 import { ApiError, publicJson } from "@/lib/api";
+import { splitClasses } from "@/lib/class-groups";
 import { readMediumCookie, subscribeMedium } from "@/lib/medium";
 import { AvailableQuiz, quizHref, startQuiz, targetOf } from "@/lib/quiz";
 import type { Medium } from "@/lib/server-api";
@@ -70,8 +71,8 @@ export function QuizPicker({ open, onOpenChange }: { open: boolean; onOpenChange
   const mediumList = mediums.data?.mediums ?? [];
   const medium = pickedMedium ?? (mediumList.some((m) => m.slug === cookieMedium) ? cookieMedium : (mediumList.at(-1)?.slug ?? null));
 
-  const classes = useJson<{ classes: { slug: string; name: string }[] }>(open && medium ? `/api/catalog/mediums/${medium}` : null);
-  const classList = classes.data?.classes ?? [];
+  const classes = useJson<{ classes: { slug: string; name: string; isCollection?: boolean }[] }>(open && medium ? `/api/catalog/mediums/${medium}` : null);
+  const classList = splitClasses(classes.data?.classes ?? []).classes;
   const classSlug = classList.some((c) => c.slug === pickedClass) ? pickedClass : null;
 
   const picker = useJson<PickerData>(open && medium && classSlug ? `/api/catalog/quiz-picker?medium=${medium}&classSlug=${classSlug}` : null);

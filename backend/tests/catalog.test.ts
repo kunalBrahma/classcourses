@@ -64,7 +64,7 @@ describe("public catalog", () => {
     const en = await api().get(EN);
     expect(en.body.classes.map((c: { slug: string }) => c.slug)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `class-${n}`));
     const as = await api().get(AS);
-    expect(as.body.classes[0]).toEqual({ id: expect.any(String), name: "Class 1", nativeName: null, slug: "class-1", subjectCount: 3 });
+    expect(as.body.classes[0]).toEqual({ id: expect.any(String), name: "Class 1", nativeName: null, slug: "class-1", subjectCount: 3, isCollection: false });
   });
 
   it("class page returns subjects with chapters grouped by part (dropdown data)", async () => {
@@ -349,6 +349,33 @@ describe("admin catalog", () => {
 });
 
 describe("classes are fully admin-managed", () => {
+  it("a collection (not a class) keeps its pages but can't be a student's class", async () => {
+    const twelve = await classIdOf(12);
+    const stats = async () => (await api().get("/api/catalog/stats")).body.stats.classes as number;
+    const before = await stats();
+    const saved = await api().patch(`/api/admin/classes/${twelve}`).set("Authorization", admin).send({ isCollection: true });
+    expect(saved.body.classLevel).toMatchObject({ isCollection: true, isActive: true });
+
+    // Still public, and marked so the site can show it in its own section
+    const listed = (await api().get(EN)).body.classes as { slug: string; isCollection: boolean }[];
+    expect(listed.find((c) => c.slug === "class-12")).toMatchObject({ isCollection: true });
+    expect(listed.find((c) => c.slug === "class-11")).toMatchObject({ isCollection: false });
+    expect((await api().get(`${EN}/classes/class-12`)).status).toBe(200);
+    expect(await stats()).toBe(before - 1);
+
+    // Never offered or accepted as a student's class
+    const options = (await api().get("/api/auth/profile-options")).body.classes as { id: string }[];
+    expect(options).toHaveLength(11);
+    expect(options.some((c) => c.id === twelve)).toBe(false);
+    const student = (await createUserAndLogin()).auth;
+    const profile = await api().patch("/api/users/me/profile").set("Authorization", student).send({ classLevelId: twelve });
+    expect(profile.status).toBe(400);
+    expect(profile.body.error).toBe("Please choose your class");
+
+    await api().patch(`/api/admin/classes/${twelve}`).set("Authorization", admin).send({ isCollection: false });
+    expect((await api().get("/api/auth/profile-options")).body.classes).toHaveLength(12);
+  });
+
   it("adds, renames, reorders, hides and deletes classes; URLs follow the link", async () => {
     const as = await prisma.medium.findUniqueOrThrow({ where: { slug: "assamese-medium" } });
     const lkg = await api().post("/api/admin/classes").set("Authorization", admin).send({ name: "LKG", nativeName: "এল কে জি" });

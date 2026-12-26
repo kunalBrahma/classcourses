@@ -10,7 +10,7 @@ import { FormError, SubmitButton } from "@/components/auth/form-bits";
 import { useCountdown } from "@/components/auth/code-field";
 import { announceProfileChanged, useMe, useRequireSignIn } from "@/components/site/account-menu";
 import { ApiError, apiJson } from "@/lib/api";
-import { safeNext } from "@/app/login/login-form";
+import { safeNext } from "@/lib/safe-next";
 
 // The student's side of parental consent: give a parent's or guardian's email,
 // then wait for them to answer the link we email them.

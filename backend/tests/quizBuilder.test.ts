@@ -303,6 +303,47 @@ describe("Custom quizzes", () => {
     expect((await as(s).post("/api/quiz/start", { quizId })).status).toBe(404);
   });
 
+  it("the list judges every quiz exactly as its own page does, whatever its rules", async () => {
+    const extra = [
+      quizBody({ title: "L easy", difficulties: ["EASY"], questionCount: 4 }),
+      quizBody({ title: "L all flags", onlyQuizMarked: false, questionCount: 12 }),
+      quizBody({ title: "L extra only", sources: ["EXTRA"], questionCount: 3 }),
+      quizBody({ title: "L mix", difficultyMix: { EASY: 2, HARD: 3 }, questionCount: 5 }),
+      quizBody({ title: "L two chapters", chapterIds: [sciA, sciB, mathA], questionCount: 15 }),
+      quizBody({ title: "L empty", chapterIds: [sciB] }),
+      quizBody({ title: "L fixed", pickMode: "FIXED", questionIds: sciQ.slice(0, 5) }),
+    ];
+    const ids: string[] = [];
+    for (const body of extra) {
+      const res = await as(admin).post("/api/admin/quizzes", body);
+      expect(res.status).toBe(201);
+      ids.push(res.body.quiz.id);
+    }
+    await prisma.question.update({ where: { id: sciQ[0] }, data: { isPublished: false } });
+    const listed = (await as(admin).get("/api/admin/quizzes?search=L ")).body.quizzes as { id: string; readiness: object; rules: object }[];
+    for (const id of ids) {
+      const own = (await as(admin).get(`/api/admin/quizzes/${id}`)).body.quiz;
+      const row = listed.find((q) => q.id === id)!;
+      expect({ id, readiness: row.readiness, rules: row.rules }).toEqual({ id, readiness: own.readiness, rules: own.rules });
+    }
+    await prisma.question.update({ where: { id: sciQ[0] }, data: { isPublished: true } });
+    await prisma.quiz.deleteMany({ where: { id: { in: ids } } });
+  });
+
+  it("lists quizzes a page at a time; the counts cover them all", async () => {
+    const base = await prisma.quiz.count();
+    await prisma.quiz.createMany({ data: Array.from({ length: 35 }, (_, i) => ({ title: `Paged ${i}`, mediumId, classLevelId: class9, order: 1000 + i })) });
+    const first = (await as(admin).get("/api/admin/quizzes?search=Paged")).body;
+    expect(first).toMatchObject({ total: 35, page: 1, totalPages: 2 });
+    expect(first.quizzes).toHaveLength(30);
+    expect(first.counts).toMatchObject({ all: 35, DRAFT: 35, ATTENTION: 35 });
+    const second = (await as(admin).get("/api/admin/quizzes?search=Paged&page=2")).body;
+    expect(second.quizzes.map((q: { title: string }) => q.title)).toEqual(["Paged 30", "Paged 31", "Paged 32", "Paged 33", "Paged 34"]);
+    expect((await as(admin).get("/api/admin/quizzes?search=Paged&page=99")).body.page).toBe(2);
+    await prisma.quiz.deleteMany({ where: { title: { startsWith: "Paged" } } });
+    expect(await prisma.quiz.count()).toBe(base);
+  });
+
   it("reports include custom quizzes; duplicate and delete keep history", async () => {
     const byQuiz = await as(admin).get(`/api/admin/quiz/attempts?quizId=${multiId}`);
     expect(byQuiz.body.total).toBe(2);

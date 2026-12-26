@@ -5,6 +5,8 @@ import Link from "next/link";
 import { toast } from "sonner";
 import {
   AlertTriangleIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   CopyIcon,
   EyeIcon,
   EyeOffIcon,
@@ -33,6 +35,14 @@ import { formatIst, QuizRow, REVEAL_LABEL, SCHEDULE_STATUS } from "@/lib/quiz";
 import { cn } from "@/lib/utils";
 
 type Counts = Record<"all" | "LIVE" | "DRAFT" | "SCHEDULED" | "CLOSED" | "ATTENTION", number>;
+
+interface QuizPage {
+  quizzes: QuizRow[];
+  counts: Counts;
+  total: number;
+  page: number;
+  totalPages: number;
+}
 
 const TABS: { value: keyof Counts; label: string }[] = [
   { value: "all", label: "All" },
@@ -162,7 +172,7 @@ function QuizList() {
   const status = (params.get("status") ?? "all") as keyof Counts;
   const query = params.get("q") ?? "";
   const [search, setSearch] = useState(query);
-  const [data, setData] = useState<{ quizzes: QuizRow[]; counts: Counts } | null>(null);
+  const [data, setData] = useState<QuizPage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -176,12 +186,12 @@ function QuizList() {
   const load = useCallback(() => {
     const p = new URLSearchParams(key);
     const q = new URLSearchParams();
-    for (const k of ["mediumId", "classId", "subjectId", "status"]) {
+    for (const k of ["mediumId", "classId", "subjectId", "status", "page"]) {
       const v = p.get(k);
       if (v) q.set(k, v);
     }
     if (p.get("q")) q.set("search", p.get("q")!);
-    return apiJson<{ quizzes: QuizRow[]; counts: Counts }>(`/api/admin/quizzes?${q.toString()}`)
+    return apiJson<QuizPage>(`/api/admin/quizzes?${q.toString()}`)
       .then((res) => (setData(res), setError(null)))
       .catch((err: ApiError) => setError(err.message));
   }, [key]);
@@ -189,6 +199,11 @@ function QuizList() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const goPage = (n: number) => {
+    set({ page: String(n) });
+    window.scrollTo({ top: 0 });
+  };
 
   return (
     <div className="space-y-6">
@@ -252,6 +267,16 @@ function QuizList() {
             <QuizCard key={q.id} quiz={q} onChanged={() => void load()} />
           ))}
         </div>
+      )}
+      {data && data.totalPages > 1 && (
+        <nav aria-label="Pages" className="flex items-center justify-between gap-2 text-sm">
+          <span className="text-muted-foreground tabular-nums">{data.total.toLocaleString("en-IN")} quizzes</span>
+          <span className="flex items-center gap-2">
+            <Button variant="outline" size="icon" className="size-10" disabled={data.page <= 1} onClick={() => goPage(data.page - 1)} aria-label="Previous page"><ChevronLeftIcon /></Button>
+            <span className="tabular-nums">{data.page} / {data.totalPages}</span>
+            <Button variant="outline" size="icon" className="size-10" disabled={data.page >= data.totalPages} onClick={() => goPage(data.page + 1)} aria-label="Next page"><ChevronRightIcon /></Button>
+          </span>
+        </nav>
       )}
     </div>
   );

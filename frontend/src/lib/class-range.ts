@@ -1,3 +1,4 @@
+import { splitClasses } from "@/lib/class-groups";
 import { getMediumClasses, getMediums } from "@/lib/server-api";
 
 // Grade-like classes: a number in the name ("Class 5", "BA 1st Year", "শ্ৰেণী ৫",
@@ -10,7 +11,7 @@ const isGrade = (name: string) => /\p{Nd}/u.test(name) || /^(nursery|pre-?k|pre-
 // grade-like classes count, unless there are none.
 export async function classBounds(): Promise<{ first: string; last: string } | null> {
   const lists = (await Promise.all((await getMediums()).map((m) => getMediumClasses(m.slug).catch(() => null))))
-    .map((m) => m?.classes.map((c) => c.name) ?? [])
+    .map((m) => splitClasses(m?.classes ?? []).classes.map((c) => c.name))
     .filter((l) => l.length);
   const merged: string[] = [];
   for (const list of lists) {

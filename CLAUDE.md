@@ -25,6 +25,10 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
   class by `id` (admin APIs: `classId`) or `slug` (public URLs and APIs:
   `classSlug`; a bare number like `5` is read as `class-5`).
   `User.classLevelId` stores a student's class.
+  - **Collections** (26 Dec 2026, `ClassLevel.isCollection`, admin "This is not a class"): extra
+    reading such as "মহৎ লোকৰ বাণী". It keeps its pages but is never offered or accepted as a class
+    (`studentClassWhere` in `profile.service.ts`); the site shows it under "More to Explore"
+    (`splitClasses()` in `frontend/src/lib/class-groups.ts`). Use both for any new class list.
 - **Subjects are per medium AND per class**, so each medium has its own list.
 - **SubjectPart** is optional grouping inside a subject (e.g. "Part 1",
   "Book 1", "Writing Skills"). Chapter order runs across parts.
@@ -156,6 +160,9 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
     ones (and becomes null when a quiz is deleted).
   - `AnswerRecord.optionIndex` is always the **original** option index.
     Shuffling is display-only.
+- **Lists of quizzes** use `customPoolEntries(quizzes)` (two queries for all), never one
+  `customPool()` per quiz: with 900+ quizzes that took every database connection (Sentry, Dec 2026).
+  `GET /api/admin/quizzes` returns 30 per page (`page`, `totalPages`; `counts` cover all).
 - **Admin quiz reports** (`src/services/quizReport.service.ts`,
   `/api/admin/quiz/attempts|attempts/:id|stats`) are read-only. They call
   `expireAllStaleAttempts()` first so statuses are current. Answers are read
@@ -623,6 +630,12 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
     visit). **Never `{ expire: 0 }`**: with Cache Components it left the course pages' prebuilt parts as
     holes that in-app navigation never received, so every tap crashed with React #412 "This page couldn't
     load" after any admin save (found 27 Nov 2026).
+- **Memory:** `cacheMaxMemorySize` (16 MB, `next.config.ts`) and the 448 MB heap in
+  `docker-compose.prod.yml` belong together: Next keeps two caches of that size and counts
+  characters, not memory. With the 50 MB default the live site ran out of memory every few hours.
+- **Signed-in visitors never see a sign-up or sign-in form or "Join free":** wrap such pages in
+  `GuestOnly`, use `JoinOrProfile` for buttons (`components/auth/`).
+- **Cookies:** read and write through `src/lib/cookies.ts` (`document.cookie` throws in some browsers).
 - **Prices:** checkout sends `expectedAmountPaise` (the amount on screen); `createOrder` refuses a
   different amount with 409 `PRICE_CHANGED` and the buy window shows the new price. Never drop that check.
 - **Client data:** `apiJson()` (with auth and token refresh), `publicJson()`
@@ -847,7 +860,8 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
 - Org **Sitemaker Lab** (`sitemaker-lab-pr`, EU), projects `classcourse-server`, `classcourse-frontend`,
   `classcourse-admin`. On in production builds only (off in dev, tests, and when the DSN is unset).
 - API: `src/instrument.ts`, imported FIRST in `src/server.ts`; `Sentry.setupExpressErrorHandler(app)`
-  before our error handler in `app.ts` (4xx not reported). Env: `SENTRY_DSN`, `SENTRY_RELEASE`
+  before our error handler in `app.ts`. 4xx are not reported: `isUnexpectedError()` (`src/utils/`), keep it in
+  step with `globalErrorHandler`. Env: `SENTRY_DSN`, `SENTRY_RELEASE`
   (prod: `docker-compose.prod.yml`, release = image tag).
 - Next apps: `src/instrumentation-client.ts`, `src/instrumentation.ts`, `src/sentry.{server,edge}.config.ts`,
   `src/app/global-error.tsx` (+ the site's `error.tsx` reports too); `withSentryConfig` in `next.config.ts`.

@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/node";
 import { env } from "./config/env";
+import { isUnexpectedError } from "./utils/isUnexpectedError";
 
 // Sentry error monitoring for the API (Sitemaker Lab → classcourse-server).
 // Imported FIRST in src/server.ts, before Express, so Sentry can instrument it.
@@ -16,6 +17,8 @@ if (env.SENTRY_DSN && env.NODE_ENV === "production") {
     release: env.SENTRY_RELEASE,
     // Every request locally; 10% in production (raise or lower with traffic)
     tracesSampleRate: env.NODE_ENV === "production" ? 0.1 : 1.0,
+    // Added to the default integrations: captures errors thrown in Express routes
+    integrations: [Sentry.expressIntegration({ shouldHandleError: isUnexpectedError })],
     dataCollection: {
       userInfo: false,
       cookies: false,

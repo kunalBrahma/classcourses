@@ -25,6 +25,7 @@ import { Breadcrumbs } from "@/components/kit/breadcrumbs";
 import { Coin3D } from "@/components/kit/coin";
 import { LogoMark } from "@/components/kit/logo-mark";
 import { AboutVisual } from "@/components/pages/about-visual";
+import { JoinOrProfile } from "@/components/auth/join-or-profile";
 import { ContactForm } from "@/components/pages/contact-form";
 import { Container } from "@/components/site/container";
 import { SocialIcons } from "@/components/site/social-icons";
@@ -262,9 +263,7 @@ async function AboutPage({ page }: { page: SitePage | null }) {
             <Link href="/#classes" className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-brand-ink px-5 font-bold text-brand-cream shadow-[0_3px_0_rgb(0_0_0/0.35)] transition active:translate-y-0.5 dark:bg-brand-cream dark:text-brand-ink">
               Choose your class <ArrowRightIcon className="size-5" />
             </Link>
-            <Link href="/register" className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-xl bg-white/40 px-5 font-bold backdrop-blur-sm hover:bg-white/55 dark:bg-white/10 dark:hover:bg-white/15">
-              Join free
-            </Link>
+            <JoinOrProfile className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-xl bg-white/40 px-5 font-bold backdrop-blur-sm hover:bg-white/55 dark:bg-white/10 dark:hover:bg-white/15" />
           </div>
         </div>
       </section>

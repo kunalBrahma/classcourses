@@ -39,7 +39,7 @@ function ClassDialog({
 }) {
   const id = useId();
   const editing = target?.classLevel ?? null;
-  const [form, setForm] = useState({ name: "", nativeName: "", slug: "", isActive: true });
+  const [form, setForm] = useState({ name: "", nativeName: "", slug: "", isActive: true, isCollection: false });
   const [customSlug, setCustomSlug] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +50,7 @@ function ClassDialog({
     setLast(target);
     if (target) {
       const c = target.classLevel;
-      setForm(c ? { name: c.name, nativeName: c.nativeName ?? "", slug: c.slug, isActive: c.isActive } : { name: "", nativeName: "", slug: "", isActive: true });
+      setForm(c ? { name: c.name, nativeName: c.nativeName ?? "", slug: c.slug, isActive: c.isActive, isCollection: c.isCollection } : { name: "", nativeName: "", slug: "", isActive: true, isCollection: false });
       setCustomSlug(false);
       setError(null);
     }
@@ -61,7 +61,7 @@ function ClassDialog({
     setBusy(true);
     setError(null);
     try {
-      const body = { name: form.name, nativeName: form.nativeName || null, slug: customSlug && form.slug ? form.slug : undefined, isActive: form.isActive };
+      const body = { name: form.name, nativeName: form.nativeName || null, slug: customSlug && form.slug ? form.slug : undefined, isActive: form.isActive, isCollection: form.isCollection };
       if (editing) await apiJson(`/api/admin/classes/${editing.id}`, { method: "PATCH", json: body });
       else await apiJson("/api/admin/classes", { method: "POST", json: body });
       toast.success(editing ? "Class updated" : `${form.name.trim()} added`);
@@ -106,6 +106,15 @@ function ClassDialog({
               <span className="block text-xs text-muted-foreground">Hidden classes disappear from the student site in every medium.</span>
             </span>
             <Switch id={`${id}-active`} checked={form.isActive} onCheckedChange={(isActive) => setForm((f) => ({ ...f, isActive }))} />
+          </label>
+          <label htmlFor={`${id}-collection`} className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border bg-muted/40 px-4 py-3">
+            <span>
+              <span className="block text-sm font-semibold">This is not a class</span>
+              <span className="block text-xs text-muted-foreground">
+                For extra reading, like a collection of quotes. Students can&apos;t pick it as their class; it shows under &quot;More to Explore&quot;, below the classes.
+              </span>
+            </span>
+            <Switch id={`${id}-collection`} checked={form.isCollection} onCheckedChange={(isCollection) => setForm((f) => ({ ...f, isCollection }))} />
           </label>
           {error && (
             <Alert variant="destructive">
@@ -232,6 +241,7 @@ export default function ClassesPage() {
                           {c.nativeName}
                         </span>
                       )}
+                      {c.isCollection && <Badge variant="secondary">More to Explore</Badge>}
                       {!c.isActive && <Badge variant="outline">Hidden</Badge>}
                     </div>
                     <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">

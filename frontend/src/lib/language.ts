@@ -1,3 +1,5 @@
+import { readCookies, writeCookie } from "@/lib/cookies";
+
 // The site's language (header 🌐), done with the Google Translate website widget:
 // it translates the page in the visitor's browser, so there is no API, key or bill.
 // The text in the code stays English. Mark what must not be translated with
@@ -14,8 +16,7 @@ const SCRIPT_ID = "google-translate-script";
 const HOLDER_ID = "google_translate_element";
 
 export const readLanguage = (): string => {
-  if (typeof document === "undefined") return "en";
-  const match = document.cookie.match(new RegExp(`(?:^|; )${COOKIE}=/en/([^;]+)`));
+  const match = readCookies().match(new RegExp(`(?:^|; )${COOKIE}=/en/([^;]+)`));
   return match ? decodeURIComponent(match[1]) : "en";
 };
 
@@ -24,14 +25,14 @@ const clearCookie = () => {
   const parts = window.location.hostname.split(".");
   const domains = [""];
   for (let i = 0; i < parts.length - 1; i++) domains.push(`; domain=.${parts.slice(i).join(".")}`);
-  for (const domain of domains) document.cookie = `${COOKIE}=; path=/; max-age=0${domain}`;
+  for (const domain of domains) writeCookie(`${COOKIE}=; path=/; max-age=0${domain}`);
 };
 
 // A full reload: the widget can't reliably undo a translation in an open page.
 // That's why the globe is hidden during a quiz: leaving a question forfeits it.
 export const changeLanguage = (code: string) => {
   clearCookie();
-  if (code !== "en") document.cookie = `${COOKIE}=/en/${code}; path=/; max-age=31536000; samesite=lax`;
+  if (code !== "en") writeCookie(`${COOKIE}=/en/${code}; path=/; max-age=31536000; samesite=lax`);
   window.location.reload();
 };
 

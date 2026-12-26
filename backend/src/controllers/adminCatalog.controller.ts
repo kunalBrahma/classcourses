@@ -128,7 +128,7 @@ const sameClassName = async (name: string, exceptId?: string) =>
   prisma.classLevel.findFirst({ where: { ...sameName(name), ...(exceptId ? { NOT: { id: exceptId } } : {}) }, select: { id: true } });
 
 export const createClassLevel = asyncHandler(async (req: Request, res: Response) => {
-  const { name, nativeName, slug, isActive } = req.body;
+  const { name, nativeName, slug, isActive, isCollection } = req.body;
   if (await sameClassName(name)) throw new AppError(409, `A class called "${name.trim()}" already exists.`);
   const count = await prisma.classLevel.count();
   const finalSlug =
@@ -138,7 +138,7 @@ export const createClassLevel = asyncHandler(async (req: Request, res: Response)
     ));
   const last = await prisma.classLevel.findFirst({ orderBy: { order: "desc" }, select: { order: true } });
   const classLevel = await prisma.classLevel.create({
-    data: { name: name.trim(), nativeName: nativeName ?? null, slug: finalSlug, isActive: isActive ?? true, order: (last?.order ?? -1) + 1 },
+    data: { name: name.trim(), nativeName: nativeName ?? null, slug: finalSlug, isActive: isActive ?? true, isCollection: isCollection ?? false, order: (last?.order ?? -1) + 1 },
   });
   res.status(201).json({ classLevel });
 });

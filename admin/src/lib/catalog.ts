@@ -22,6 +22,8 @@ export interface ClassLevel extends ClassRef {
   nativeName: string | null;
   order: number;
   isActive: boolean;
+  // Not a class students study in: shown in its own section on the site
+  isCollection: boolean;
   subjectCount: number;
   quizCount: number;
   // subjects per medium id

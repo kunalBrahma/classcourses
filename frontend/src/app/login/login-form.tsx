@@ -15,9 +15,7 @@ import { setTokens } from "@/lib/auth";
 import { ACCOUNT_NOTICE_KEY } from "@/lib/api";
 import { PausedHelp } from "@/components/auth/unlock-code";
 import { whereAfterSignIn } from "@/lib/profile";
-
-// Only same-site paths may be used as the post-login destination.
-export const safeNext = (next: string | null) => (next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
+import { safeNext } from "@/lib/safe-next";
 
 export function LoginForm() {
   const id = useId();

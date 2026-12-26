@@ -10,7 +10,7 @@ import { ProfileFields } from "@/components/auth/profile-fields";
 import { announceProfileChanged, Me, useMe, useRequireSignIn } from "@/components/site/account-menu";
 import { ApiError, apiJson } from "@/lib/api";
 import { dobString, draftFromDob, draftProblem, EMPTY_DRAFT, normalisePhone, ProfileDraft, useProfileOptions } from "@/lib/profile";
-import { safeNext } from "@/app/login/login-form";
+import { safeNext } from "@/lib/safe-next";
 
 // The /welcome form. A student with missing details fills them in and goes on
 // to `next`; a student with a complete profile can change class, district,

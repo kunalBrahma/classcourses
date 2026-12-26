@@ -106,7 +106,7 @@ function UsersList() {
 
   // Filter choices (hidden ones too: older students may have them).
   useEffect(() => {
-    apiJson<{ classes: { id: string; name: string }[] }>("/api/admin/classes").then((r) => setClasses(r.classes)).catch(() => undefined);
+    apiJson<{ classes: { id: string; name: string; isCollection: boolean }[] }>("/api/admin/classes").then((r) => setClasses(r.classes.filter((c) => !c.isCollection))).catch(() => undefined);
     apiJson<{ districts: { id: string; name: string; isActive: boolean }[] }>("/api/admin/districts").then((r) => setDistricts(r.districts)).catch(() => undefined);
   }, []);
 

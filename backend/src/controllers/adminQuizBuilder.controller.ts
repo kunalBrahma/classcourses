@@ -9,8 +9,10 @@ import {
   autoPool,
   checkReadiness,
   customPool,
+  customPoolEntries,
   draftQuiz,
   drawQuestions,
+  PoolEntry,
   QuizInput,
   quizLinksInclude,
   QuizWithLinks,
@@ -94,8 +96,8 @@ const loadQuiz = async (id: string) => {
 };
 
 // Live rules + readiness + where students find it, for one quiz.
-const describe = async (quiz: QuizWithLinks) => {
-  const pool = await customPool(quiz);
+const describe = async (quiz: QuizWithLinks, loaded?: PoolEntry[]) => {
+  const pool = loaded ?? (await customPool(quiz));
   const [readiness, rules] = await Promise.all([checkReadiness(quiz, pool), resolveRules(quiz, pool.length)]);
   return { readiness, rules, status: scheduleStatus(quiz) };
 };
@@ -107,8 +109,8 @@ const placement = (q: AdminQuiz) =>
       ? { level: "SUBJECT" as const, label: `${q.subject.name} page` }
       : { level: "CLASS" as const, label: `${q.classLevel.name} page` };
 
-const serialize = async (q: AdminQuiz, stats?: { attempts: number; passRate: number | null }) => {
-  const { readiness, rules, status } = await describe(q);
+const serialize = async (q: AdminQuiz, stats?: { attempts: number; passRate: number | null }, pool?: PoolEntry[]) => {
+  const { readiness, rules, status } = await describe(q, pool);
   const { chapters, questions, ...rest } = q;
   return {
     ...rest,
@@ -155,6 +157,9 @@ const passStats = async (quizIds: string[]) => {
 
 // ---------------------------------------------------------------------------
 
+// One page of quizzes; the tab counts cover every quiz that matches the filters.
+const QUIZZES_PER_PAGE = 30;
+
 export const listQuizzes = asyncHandler(async (req: Request, res: Response) => {
   const q = req.query as Record<string, string | undefined>;
   const where: Prisma.QuizWhereInput = {
@@ -165,8 +170,8 @@ export const listQuizzes = asyncHandler(async (req: Request, res: Response) => {
     ...(q.search ? { title: { contains: q.search, mode: "insensitive" } } : {}),
   };
   const quizzes = await prisma.quiz.findMany({ where, include: adminInclude, orderBy: [{ order: "asc" }, { createdAt: "desc" }] });
-  const stats = await passStats(quizzes.map((x) => x.id));
-  let rows = await Promise.all(quizzes.map((x) => serialize(x, stats(x.id))));
+  const pools = await customPoolEntries(quizzes);
+  let rows = await Promise.all(quizzes.map(async (quiz) => ({ quiz, ...(await describe(quiz, pools.get(quiz.id) ?? [])) })));
 
   const counts = {
     all: rows.length,
@@ -178,7 +183,15 @@ export const listQuizzes = asyncHandler(async (req: Request, res: Response) => {
   };
   if (q.status === "ATTENTION") rows = rows.filter((r) => !r.readiness.ready);
   else if (q.status && q.status !== "all") rows = rows.filter((r) => r.status === q.status);
-  res.json({ quizzes: rows, counts });
+
+  const total = rows.length;
+  const totalPages = Math.max(1, Math.ceil(total / QUIZZES_PER_PAGE));
+  // Past the end (e.g. the last quiz of the last page was deleted) → the last page
+  const page = Math.min(totalPages, Math.max(1, Math.trunc(Number(q.page)) || 1));
+  const shown = rows.slice((page - 1) * QUIZZES_PER_PAGE, page * QUIZZES_PER_PAGE).map((r) => r.quiz);
+  const stats = await passStats(shown.map((x) => x.id));
+  const list = await Promise.all(shown.map((x) => serialize(x, stats(x.id), pools.get(x.id) ?? [])));
+  res.json({ quizzes: list, counts, total, page, totalPages });
 });
 
 export const getQuiz = asyncHandler(async (req: Request, res: Response) => {

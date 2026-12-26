@@ -221,7 +221,8 @@ export interface ChapterGroup {
 
 export interface MediumClasses {
   medium: Medium;
-  classes: (ClassLevel & { subjectCount: number })[];
+  // isCollection: extra reading (quotes…), not a class; see lib/class-groups.ts
+  classes: (ClassLevel & { subjectCount: number; isCollection?: boolean })[];
 }
 
 export async function getMediumClasses(medium: string): Promise<MediumClasses | null> {

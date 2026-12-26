@@ -135,11 +135,58 @@ export const customPool = async (quiz: QuizWithLinks): Promise<PoolQuestion[]> =
   );
 };
 
+// The pools of many quizzes at once, for lists: two queries in total, however
+// many quizzes there are. (One customPool() per quiz took every database
+// connection once there were hundreds, and other requests timed out.) Same
+// rules as customPool(), but only what checkReadiness() needs, not the questions.
+export type PoolEntry = Pick<PoolQuestion, "difficulty">;
+export const customPoolEntries = async (quizzes: QuizWithLinks[]): Promise<Map<string, PoolEntry[]>> => {
+  const fixed = quizzes.filter((q) => q.pickMode === "FIXED");
+  const random = quizzes.filter((q) => q.pickMode !== "FIXED");
+  const [picked, groups] = await Promise.all([
+    fixed.length
+      ? prisma.question.findMany({
+          where: { kind: "MCQ", ...publicQuestionWhere(), quizPicks: { some: { quizId: { in: fixed.map((q) => q.id) } } } },
+          select: { id: true, difficulty: true },
+        })
+      : [],
+    random.length
+      ? prisma.question.groupBy({
+          by: ["chapterId", "source", "difficulty", "useInQuiz"],
+          where: randomPoolWhere([...new Set(random.flatMap((q) => q.chapters.map((c) => c.chapterId)))], {}),
+          _count: { _all: true },
+        })
+      : [],
+  ]);
+
+  const out = new Map<string, PoolEntry[]>();
+  const live = new Map(picked.map((q) => [q.id, q]));
+  for (const quiz of fixed) out.set(quiz.id, quiz.questions.flatMap((q) => live.get(q.questionId) ?? []));
+
+  const byChapter = new Map<string, typeof groups>();
+  for (const g of groups) byChapter.set(g.chapterId, [...(byChapter.get(g.chapterId) ?? []), g]);
+  for (const quiz of random) {
+    out.set(
+      quiz.id,
+      quiz.chapters
+        .flatMap((c) => byChapter.get(c.chapterId) ?? [])
+        .filter(
+          (g) =>
+            (!quiz.sources.length || quiz.sources.includes(g.source)) &&
+            (!quiz.difficulties.length || (g.difficulty !== null && quiz.difficulties.includes(g.difficulty))) &&
+            (!quiz.onlyQuizMarked || g.useInQuiz)
+        )
+        .flatMap((g) => Array.from({ length: g._count._all }, () => ({ difficulty: g.difficulty })))
+    );
+  }
+  return out;
+};
+
 // ---------------------------------------------------------------------------
 // Readiness
 // ---------------------------------------------------------------------------
 
-export const checkReadiness = async (quiz: QuizWithLinks | null, pool: PoolQuestion[]): Promise<Readiness> => {
+export const checkReadiness = async (quiz: QuizWithLinks | null, pool: PoolEntry[]): Promise<Readiness> => {
   const rules = await resolveRules(quiz, pool.length);
   const problems: string[] = [];
   const warnings: string[] = [];

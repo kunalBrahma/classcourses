@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/kit/breadcrumbs";
 import { ClassTile } from "@/components/kit/class-tile";
 import { PageTitle } from "@/components/kit/page-title";
+import { MoreToExplore } from "@/components/catalog/more-to-explore";
 import { RememberMedium } from "@/components/catalog/remember-medium";
 import { Container } from "@/components/site/container";
 import { CatalogSkeleton } from "@/components/catalog/page-skeleton";
 import { NONE } from "@/lib/catalog-params";
 import { catalogHref, plural } from "@/lib/catalog";
+import { splitClasses } from "@/lib/class-groups";
 import { getMediumClasses, getMediums } from "@/lib/server-api";
 
 export async function generateStaticParams() {
@@ -32,25 +34,27 @@ async function MediumPageContent({ params }: { params: PageProps<"/[medium]">["p
   const { medium } = await params;
   const data = await getMediumClasses(medium);
   if (!data) notFound();
+  const { classes, collections } = splitClasses(data.classes);
 
   return (
     <>
       <RememberMedium slug={data.medium.slug} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }]} />
       <PageTitle title={data.medium.name} nativeTitle={data.medium.nativeName} kicker="Choose your class">
-        {plural(data.classes.length, "class", "classes")}. Tap your class to see its subjects.
+        {plural(classes.length, "class", "classes")}. Tap your class to see its subjects.
       </PageTitle>
-      {data.classes.length === 0 ? (
+      {classes.length === 0 ? (
         <p className="card-3d p-8 text-center text-muted-foreground">Classes are being set up. Please check back soon.</p>
       ) : (
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-          {data.classes.map((c, i) => (
+          {classes.map((c, i) => (
             <li key={c.id}>
               <ClassTile href={catalogHref(data.medium.slug, c.slug)} name={c.name} nativeName={c.nativeName} index={i} />
             </li>
           ))}
         </ul>
       )}
+      <MoreToExplore medium={data.medium.slug} items={collections} />
     </>
   );
 }

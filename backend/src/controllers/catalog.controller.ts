@@ -47,6 +47,7 @@ export const getMediumClasses = asyncHandler(async (req: Request, res: Response)
     orderBy: [{ order: "asc" }, { name: "asc" }],
     select: {
       ...classSelect,
+      isCollection: true, // the site shows these in their own section, not among the classes
       _count: { select: { subjects: { where: { mediumId: medium.id, isActive: true } } } },
     },
   });
@@ -431,7 +432,7 @@ export const quizPicker = asyncHandler(async (req: Request, res: Response) => {
 export const catalogStats = asyncHandler(async (_req: Request, res: Response) => {
   const visibleQuestion = { ...publicQuestionWhere(), chapter: publicChapterWhere };
   const [classes, subjects, chapters, qa, mcq, videos] = await Promise.all([
-    prisma.classLevel.count({ where: { isActive: true, subjects: { some: publicSubjectWhere } } }),
+    prisma.classLevel.count({ where: { isActive: true, isCollection: false, subjects: { some: publicSubjectWhere } } }),
     prisma.subject.count({ where: publicSubjectWhere }),
     prisma.chapter.count({ where: publicChapterWhere }),
     prisma.question.count({ where: { ...visibleQuestion, kind: "QA" } }),

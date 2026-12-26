@@ -25,10 +25,13 @@ export const ensureDefaultDistricts = async (db: Db = prisma) => {
   return { districtsCreated: count };
 };
 
+// A class a student can be in: active, and not a collection (quotes etc.).
+export const studentClassWhere = { isActive: true, isCollection: false } as const;
+
 // What the sign-up and profile forms offer: active classes and districts.
 export const profileOptions = async () => {
   const [classes, districts] = await Promise.all([
-    prisma.classLevel.findMany({ where: { isActive: true }, orderBy: { order: "asc" }, select: { id: true, name: true, nativeName: true } }),
+    prisma.classLevel.findMany({ where: studentClassWhere, orderBy: { order: "asc" }, select: { id: true, name: true, nativeName: true } }),
     prisma.district.findMany({ where: { isActive: true }, orderBy: [{ order: "asc" }, { name: "asc" }], select: { id: true, name: true, nativeName: true } }),
   ]);
   return { classes, districts };
@@ -76,7 +79,7 @@ export const completeProfileWhere = { classLevelId: { not: null }, districtId: {
 // ---- Class and district -----------------------------------------------------
 
 export const requireActiveClass = async (classLevelId: string, db: Db = prisma) => {
-  const found = await db.classLevel.findFirst({ where: { id: classLevelId, isActive: true }, select: { id: true } });
+  const found = await db.classLevel.findFirst({ where: { id: classLevelId, ...studentClassWhere }, select: { id: true } });
   if (!found) throw new AppError(400, "Please choose your class");
   return found.id;
 };
