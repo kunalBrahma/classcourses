@@ -208,7 +208,7 @@ export default function ClassesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Classes"
-        description="The classes on the student site, chosen after the medium — add new ones (LKG, Nursery, Class 13, BA 1st Year…), rename, reorder or hide them. The order here is the order on the student site. A new class is not in the sign-up form until you add it in Sign-up classes."
+        description="The classes on the student site, chosen after the medium — add, rename, reorder or hide them. The site's class list always shows Class 1 to 12 only; anything else you add appears under More to Explore. The order here is the order on the student site. A new class is not in the sign-up form until you add it in Sign-up classes."
         actions={
           <Button className={pressable} onClick={() => setDialog({ classLevel: null })}>
             <PlusIcon /> New class

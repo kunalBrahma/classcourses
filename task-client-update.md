@@ -335,6 +335,7 @@ Still needs the client or go-live: Cashfree sandbox run with the client's keys (
 ### Client changes, 27 Dec 2026
 - [x] Sign-up form offers only the classes set in Admin → Catalog → Sign-up classes (Class 1–12 to start); new site classes stay out
 - [x] Round support button opens WhatsApp and Telegram; both editable in Admin → Settings → General → Contact
+- [x] The site's class lists are capped to Class 1–12 in code; anything else shows under "More to Explore"
 - [x] Telegram link received (@MyClassCourseHelplineBot) and set as the default
 
 ---

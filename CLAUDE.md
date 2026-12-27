@@ -28,7 +28,8 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
   - **Collections** (26 Dec 2026, `ClassLevel.isCollection`, admin "This is not a class"): extra
     reading such as "মহৎ লোকৰ বাণী". It keeps its pages but is never offered or accepted as a class
     (`studentClassWhere` in `profile.service.ts`); the site shows it under "More to Explore"
-    (`splitClasses()` in `frontend/src/lib/class-groups.ts`). Use both for any new class list.
+    (`splitClasses()` in `frontend/src/lib/class-groups.ts`, which also **hard-caps the site's class lists to Class 1–12**,
+    owner's rule of 27 Dec 2026: anything else goes to "More to Explore"). Use both for any new class list.
   - **Sign-up form classes** (27 Dec 2026, `ClassLevel.inSignupForm`, admin Catalog → Sign-up classes): the
     form offers only classes the admin put there (Class 1–12 to start). A new class is **off** by default; never
     switch it on automatically. A student keeps a class later taken out (`requireActiveClass(id, currentId)`).
