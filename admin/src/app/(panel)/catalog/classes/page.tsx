@@ -208,7 +208,7 @@ export default function ClassesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Classes"
-        description="The classes students choose after their medium — add new ones (LKG, Nursery, Class 13, BA 1st Year…), rename, reorder or hide them. The order here is the order on the student site."
+        description="The classes on the student site, chosen after the medium — add new ones (LKG, Nursery, Class 13, BA 1st Year…), rename, reorder or hide them. The order here is the order on the student site. A new class is not in the sign-up form until you add it in Sign-up classes."
         actions={
           <Button className={pressable} onClick={() => setDialog({ classLevel: null })}>
             <PlusIcon /> New class
@@ -242,6 +242,7 @@ export default function ClassesPage() {
                         </span>
                       )}
                       {c.isCollection && <Badge variant="secondary">More to Explore</Badge>}
+                      {c.inSignupForm && !c.isCollection && <Badge variant="secondary">In sign-up form</Badge>}
                       {!c.isActive && <Badge variant="outline">Hidden</Badge>}
                     </div>
                     <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">

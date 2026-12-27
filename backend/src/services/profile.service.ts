@@ -25,8 +25,10 @@ export const ensureDefaultDistricts = async (db: Db = prisma) => {
   return { districtsCreated: count };
 };
 
-// A class a student can be in: active, and not a collection (quotes etc.).
-export const studentClassWhere = { isActive: true, isCollection: false } as const;
+// A class a student can choose: put in the sign-up form by the admin (Catalog →
+// Sign-up classes; a new class is never there by itself), active, and not a
+// collection (quotes etc.).
+export const studentClassWhere = { isActive: true, isCollection: false, inSignupForm: true } as const;
 
 // What the sign-up and profile forms offer: active classes and districts.
 export const profileOptions = async () => {
@@ -78,7 +80,10 @@ export const completeProfileWhere = { classLevelId: { not: null }, districtId: {
 
 // ---- Class and district -----------------------------------------------------
 
-export const requireActiveClass = async (classLevelId: string, db: Db = prisma) => {
+// `currentId`: the student's saved class. They keep it even after the admin takes
+// it out of the form, so saving their other details still works.
+export const requireActiveClass = async (classLevelId: string, currentId: string | null = null, db: Db = prisma) => {
+  if (classLevelId === currentId) return classLevelId;
   const found = await db.classLevel.findFirst({ where: { id: classLevelId, ...studentClassWhere }, select: { id: true } });
   if (!found) throw new AppError(400, "Please choose your class");
   return found.id;

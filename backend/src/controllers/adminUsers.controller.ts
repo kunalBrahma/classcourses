@@ -294,7 +294,7 @@ export const editUserDetailsAdmin = asyncHandler(async (req: AuthRequest, res: R
     data: {
       name: body.name,
       phone: body.phone,
-      classLevelId: body.classLevelId === undefined ? undefined : await requireActiveClass(body.classLevelId),
+      classLevelId: body.classLevelId === undefined ? undefined : await requireActiveClass(body.classLevelId, before.classLevelId),
       districtId: body.districtId === undefined ? undefined : await requireActiveDistrict(body.districtId),
       dateOfBirth: body.dateOfBirth === undefined ? undefined : parseDateOfBirth(body.dateOfBirth),
       gender: body.gender,

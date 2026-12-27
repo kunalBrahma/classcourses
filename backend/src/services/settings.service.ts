@@ -59,17 +59,40 @@ export const whatsappNumberSchema = z
   .union([z.literal(""), z.null(), z.string()])
   .transform((v) => {
     if (!v) return null;
-    const digits = v.replace(/[\s()+-]/g, "").replace(/^00/, "");
+    // A pasted wa.me link works too
+    const number = /^(?:https?:\/\/)?(?:www\.)?wa\.me\/\+?(\d+)/i.exec(v.trim())?.[1] ?? v;
+    const digits = number.replace(/[\s()+-]/g, "").replace(/^00/, "");
     return /^[6-9]\d{9}$/.test(digits) ? `91${digits}` : digits.replace(/^0(?=[6-9]\d{9}$)/, "91");
   })
   .refine((v) => v === null || /^[1-9]\d{9,14}$/.test(v), "Enter a WhatsApp number with country code, e.g. +91 98765 43210");
+
+// Telegram support (27 Dec 2026): stored as a full https://t.me/… link, null =
+// hidden. "@name", "name" and "t.me/name" are accepted; so are invite links
+// (t.me/+code, t.me/joinchat/code).
+export const telegramUrlSchema = z
+  .union([z.null(), z.string()])
+  .transform((v) => {
+    const text = v?.trim();
+    if (!text) return null;
+    const path = text.replace(/^(?:https?:\/\/)?(?:www\.)?(?:t|telegram)\.me\//i, "").replace(/^@/, "").replace(/\/+$/, "");
+    return `https://t.me/${path}`;
+  })
+  .refine(
+    (v) => v === null || /^https:\/\/t\.me\/(?:[a-z]\w{3,31}|\+[\w-]{8,64}|joinchat\/[\w-]{8,64})$/i.test(v),
+    "Enter a Telegram link or username, e.g. https://t.me/classcourse or @classcourse"
+  );
+
+// The client's support bot (27 Dec 2026), used until the admin changes or clears it
+const DEFAULT_TELEGRAM_URL = "https://t.me/MyClassCourseHelplineBot";
 
 export const contactSettingsSchema = z.object({
   email: z.string().trim().email(),
   whatsappNumber: whatsappNumberSchema.default(null),
   // Filled in for the student when WhatsApp opens; they can change it
   whatsappMessage: z.string().trim().max(300).default("Hello Class Course, I need help with "),
-  // The round WhatsApp button at the bottom corner of every page (when a number is set)
+  telegramUrl: telegramUrlSchema.default(DEFAULT_TELEGRAM_URL),
+  // The round support button at the bottom corner of every page (when WhatsApp
+  // or Telegram is set); it opens both. The name is from before Telegram.
   whatsappFloating: z.boolean().default(true),
 });
 
@@ -293,7 +316,7 @@ const SETTINGS = {
 
   contact: {
     schema: contactSettingsSchema,
-    defaults: () => ({ email: "about.classcourse@gmail.com", whatsappNumber: null, whatsappMessage: "Hello Class Course, I need help with ", whatsappFloating: true }),
+    defaults: () => ({ email: "about.classcourse@gmail.com", whatsappNumber: null, whatsappMessage: "Hello Class Course, I need help with ", telegramUrl: DEFAULT_TELEGRAM_URL, whatsappFloating: true }),
     secretFields: [],
     genericAdminEdit: true,
     isPublic: true,

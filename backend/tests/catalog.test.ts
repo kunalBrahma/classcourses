@@ -376,6 +376,33 @@ describe("classes are fully admin-managed", () => {
     expect((await api().get("/api/auth/profile-options")).body.classes).toHaveLength(12);
   });
 
+  it("the sign-up form offers only the classes the admin put there; students keep a removed class", async () => {
+    const offered = async () => ((await api().get("/api/auth/profile-options")).body.classes as { name: string }[]).map((c) => c.name);
+    const standard = Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`);
+    expect(await offered()).toEqual(standard);
+
+    // A new class on the website never appears by itself, and isn't accepted
+    const created = await api().post("/api/admin/classes").set("Authorization", admin).send({ name: "Quotes" });
+    expect(created.body.classLevel.inSignupForm).toBe(false);
+    const quotes = created.body.classLevel.id as string;
+    expect(await offered()).toEqual(standard);
+    const student = (await createUserAndLogin()).auth;
+    const save = (body: object) => api().patch("/api/users/me/profile").set("Authorization", student).send(body);
+    expect((await save({ classLevelId: quotes })).status).toBe(400);
+
+    // Added by the admin, chosen, then taken out again
+    await api().patch(`/api/admin/classes/${quotes}`).set("Authorization", admin).send({ inSignupForm: true });
+    expect(await offered()).toEqual([...standard, "Quotes"]);
+    expect((await save({ classLevelId: quotes })).status).toBe(200);
+    await api().patch(`/api/admin/classes/${quotes}`).set("Authorization", admin).send({ inSignupForm: false });
+    expect(await offered()).toEqual(standard);
+    expect((await save({ classLevelId: quotes, name: "Still Here" })).status).toBe(200);
+    const listed = (await api().get("/api/admin/classes").set("Authorization", admin)).body.classes as { id: string; studentCount: number }[];
+    expect(listed.find((c) => c.id === quotes)?.studentCount).toBe(1);
+
+    await api().delete(`/api/admin/classes/${quotes}`).set("Authorization", admin);
+  });
+
   it("adds, renames, reorders, hides and deletes classes; URLs follow the link", async () => {
     const as = await prisma.medium.findUniqueOrThrow({ where: { slug: "assamese-medium" } });
     const lkg = await api().post("/api/admin/classes").set("Authorization", admin).send({ name: "LKG", nativeName: "এল কে জি" });

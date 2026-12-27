@@ -332,6 +332,11 @@ Still needs the client or go-live: Cashfree sandbox run with the client's keys (
 - [ ] After deploy: Admin → Catalog → Classes → মহৎ লোকৰ বাণী → Edit → switch on "This is not a class"
 - [ ] The client's message said 3 problems but listed 2: ask for the third
 
+### Client changes, 27 Dec 2026
+- [x] Sign-up form offers only the classes set in Admin → Catalog → Sign-up classes (Class 1–12 to start); new site classes stay out
+- [x] Round support button opens WhatsApp and Telegram; both editable in Admin → Settings → General → Contact
+- [x] Telegram link received (@MyClassCourseHelplineBot) and set as the default
+
 ---
 
 ## Open questions for the client (answers change what we build)

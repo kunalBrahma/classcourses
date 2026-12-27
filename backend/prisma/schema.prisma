@@ -322,6 +322,9 @@ model ClassLevel {
   // Not a class students study in (e.g. a collection of quotes): left out of every
   // "choose your class" list, shown in its own section on the student site.
   isCollection  Boolean        @default(false)
+  // Offered in the sign-up and profile forms (Admin → Catalog → Sign-up classes).
+  // Off for a new class: the admin adds it to the form on purpose.
+  inSignupForm  Boolean        @default(false)
   subjects      Subject[]
   quizzes       Quiz[]
   users         User[]

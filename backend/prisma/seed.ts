@@ -100,7 +100,7 @@ export const seedCatalog = async (db: Db = prisma): Promise<SeedStats> => {
   for (let number = 1; number <= 12; number += 1) {
     const slug = `class-${number}`;
     const existing = await db.classLevel.findUnique({ where: { slug } });
-    const classLevel = existing ?? (await db.classLevel.create({ data: { name: `Class ${number}`, slug, order: number } }));
+    const classLevel = existing ?? (await db.classLevel.create({ data: { name: `Class ${number}`, slug, order: number, inSignupForm: true } }));
     if (!existing) stats.classesCreated += 1;
     classIds.set(number, classLevel.id);
   }

@@ -46,6 +46,8 @@ const waLink = (v: Values) => {
   return { href: `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`, label: "Test it on WhatsApp ↗" };
 };
 
+const telegramLink = (v: Values) => (typeof v.telegramUrl === "string" && v.telegramUrl ? { href: v.telegramUrl, label: "Test it on Telegram ↗" } : null);
+
 interface GroupDef {
   key: "site" | "contact" | "operator" | "social" | "consent";
   title: string;
@@ -74,7 +76,7 @@ const GROUPS: GroupDef[] = [
   {
     key: "contact",
     title: "Contact",
-    description: "Support email and WhatsApp, shown on the Helpline and in the footer. WhatsApp stays hidden while its number is empty.",
+    description: "Support email, WhatsApp and Telegram, shown on the Helpline, in the footer and in the round support button. Leave WhatsApp or Telegram empty to remove it.",
     icon: MailIcon,
     fields: [
       { name: "email", label: "Support email", type: "email", placeholder: "about.classcourse@gmail.com", hint: "Also used in the policies." },
@@ -83,7 +85,7 @@ const GROUPS: GroupDef[] = [
         label: "WhatsApp support number (optional)",
         type: "tel",
         placeholder: "+91 98765 43210",
-        hint: "With country code. A 10-digit Indian mobile gets +91 by itself. Leave empty to hide WhatsApp everywhere.",
+        hint: "With country code, or paste a wa.me link. A 10-digit Indian mobile gets +91 by itself. Leave empty to hide WhatsApp everywhere.",
         display: (v) => (/^\d+$/.test(v) ? `+${v}` : v),
         preview: waLink,
       },
@@ -94,11 +96,19 @@ const GROUPS: GroupDef[] = [
         hint: "WhatsApp opens with this text; the student can change it before sending.",
       },
       {
+        name: "telegramUrl",
+        label: "Telegram support link (optional)",
+        placeholder: "https://t.me/MyClassCourseHelplineBot",
+        hint: "A t.me link or @username. Leave empty to hide Telegram everywhere.",
+        wide: true,
+        preview: telegramLink,
+      },
+      {
         name: "whatsappFloating",
-        label: "Show the round WhatsApp button on every page",
+        label: "Show the round support button on every page",
         type: "switch",
         wide: true,
-        hint: "Bottom corner of the student site (not during a quiz). Off = WhatsApp only on the Helpline and in the footer.",
+        hint: "Bottom corner of the student site (not during a quiz). A tap shows WhatsApp and Telegram; with only one of them set, it opens that one directly. Off = only on the Helpline and in the footer.",
       },
     ],
   },

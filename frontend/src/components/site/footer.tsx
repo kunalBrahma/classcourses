@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { whatsappHref, whatsappLabel } from "@/lib/whatsapp";
+import { telegramLabel } from "@/lib/telegram";
+import { TelegramIcon } from "@/components/site/telegram-icon";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { MailIcon, MapPinIcon, ShieldCheckIcon } from "lucide-react";
 import { getCurrentYear, getFaq, getPublishedPages, getSiteSettings } from "@/lib/server-api";
@@ -11,7 +13,7 @@ import { Logo } from "@/components/site/logo";
 // The mock's dark-brown footer: social buttons, one row of page links (Privacy,
 // Terms and Refund always listed), the support email, then who runs the site:
 // operator, address and Grievance Officer (client requirements of 6 Nov 2026).
-// Never a phone or WhatsApp number.
+// WhatsApp and Telegram when the admin set them; never a phone number to call.
 export async function SiteFooter() {
   const [{ site, contact, social, operator }, pages, year, faq] = await Promise.all([getSiteSettings(), getPublishedPages(), getCurrentYear(), getFaq()]);
   const links = siteLinks(pages, faq.length > 0);
@@ -32,12 +34,17 @@ export async function SiteFooter() {
             ))}
           </ul>
         </nav>
-        <a href={`mailto:${contact.email}`} className="mt-1 inline-flex min-h-11 items-center gap-2 break-all text-[15px] text-footer-muted hover:text-white hover:underline">
+        <a href={`mailto:${contact.email}`} className="mr-5 mt-1 inline-flex min-h-11 items-center gap-2 break-all text-[15px] text-footer-muted hover:text-white hover:underline">
           <MailIcon className="size-4 shrink-0" aria-hidden="true" /> {contact.email}
         </a>
         {whatsappHref(contact) && (
-          <a href={whatsappHref(contact)!} target="_blank" rel="noopener noreferrer" translate="no" className="notranslate inline-flex min-h-11 items-center gap-2 text-[15px] text-footer-muted hover:text-white hover:underline">
+          <a href={whatsappHref(contact)!} target="_blank" rel="noopener noreferrer" translate="no" className="notranslate mr-5 inline-flex min-h-11 items-center gap-2 text-[15px] text-footer-muted hover:text-white hover:underline">
             <WhatsAppIcon className="size-4 shrink-0 text-[#25d366]" /> WhatsApp {whatsappLabel(contact)}
+          </a>
+        )}
+        {contact.telegramUrl && (
+          <a href={contact.telegramUrl} target="_blank" rel="noopener noreferrer" translate="no" className="notranslate inline-flex min-h-11 items-center gap-2 text-[15px] text-footer-muted hover:text-white hover:underline">
+            <TelegramIcon className="size-4 shrink-0 text-[#2aabee]" /> Telegram {telegramLabel(contact.telegramUrl)}
           </a>
         )}
         <address className="mt-4 grid gap-1.5 border-t border-white/10 pt-4 text-sm not-italic leading-relaxed text-footer-muted">

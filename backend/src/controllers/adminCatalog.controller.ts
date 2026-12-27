@@ -110,7 +110,7 @@ const classSelectAdmin = { id: true, name: true, nativeName: true, slug: true } 
 export const listClassLevelsAdmin = asyncHandler(async (_req: Request, res: Response) => {
   const classes = await prisma.classLevel.findMany({
     orderBy: [{ order: "asc" }, { name: "asc" }],
-    include: { _count: { select: { subjects: true, quizzes: true } } },
+    include: { _count: { select: { subjects: true, quizzes: true, users: true } } },
   });
   // Subjects per medium, so the admin sees where a class is actually used.
   const perMedium = await prisma.subject.groupBy({ by: ["classLevelId", "mediumId"], _count: { _all: true } });
@@ -119,6 +119,7 @@ export const listClassLevelsAdmin = asyncHandler(async (_req: Request, res: Resp
       ...c,
       subjectCount: _count.subjects,
       quizCount: _count.quizzes,
+      studentCount: _count.users,
       subjectsByMedium: Object.fromEntries(perMedium.filter((p) => p.classLevelId === c.id).map((p) => [p.mediumId, p._count._all])),
     })),
   });
@@ -128,7 +129,7 @@ const sameClassName = async (name: string, exceptId?: string) =>
   prisma.classLevel.findFirst({ where: { ...sameName(name), ...(exceptId ? { NOT: { id: exceptId } } : {}) }, select: { id: true } });
 
 export const createClassLevel = asyncHandler(async (req: Request, res: Response) => {
-  const { name, nativeName, slug, isActive, isCollection } = req.body;
+  const { name, nativeName, slug, isActive, isCollection, inSignupForm } = req.body;
   if (await sameClassName(name)) throw new AppError(409, `A class called "${name.trim()}" already exists.`);
   const count = await prisma.classLevel.count();
   const finalSlug =
@@ -138,7 +139,7 @@ export const createClassLevel = asyncHandler(async (req: Request, res: Response)
     ));
   const last = await prisma.classLevel.findFirst({ orderBy: { order: "desc" }, select: { order: true } });
   const classLevel = await prisma.classLevel.create({
-    data: { name: name.trim(), nativeName: nativeName ?? null, slug: finalSlug, isActive: isActive ?? true, isCollection: isCollection ?? false, order: (last?.order ?? -1) + 1 },
+    data: { name: name.trim(), nativeName: nativeName ?? null, slug: finalSlug, isActive: isActive ?? true, isCollection: isCollection ?? false, inSignupForm: inSignupForm ?? false, order: (last?.order ?? -1) + 1 },
   });
   res.status(201).json({ classLevel });
 });

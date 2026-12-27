@@ -29,6 +29,9 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
     reading such as "মহৎ লোকৰ বাণী". It keeps its pages but is never offered or accepted as a class
     (`studentClassWhere` in `profile.service.ts`); the site shows it under "More to Explore"
     (`splitClasses()` in `frontend/src/lib/class-groups.ts`). Use both for any new class list.
+  - **Sign-up form classes** (27 Dec 2026, `ClassLevel.inSignupForm`, admin Catalog → Sign-up classes): the
+    form offers only classes the admin put there (Class 1–12 to start). A new class is **off** by default; never
+    switch it on automatically. A student keeps a class later taken out (`requireActiveClass(id, currentId)`).
 - **Subjects are per medium AND per class**, so each medium has its own list.
 - **SubjectPart** is optional grouping inside a subject (e.g. "Part 1",
   "Book 1", "Writing Skills"). Chapter order runs across parts.
@@ -312,8 +315,9 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
   (owner's request, 27 Nov 2026; replaces the earlier "email only" rule). The `contact` setting
   has `whatsappNumber` (digits with country code, null = WhatsApp hidden everywhere),
   `whatsappMessage` and `whatsappFloating`; links via `whatsappHref()` (`frontend/src/lib/whatsapp.ts`).
-  Shown as the floating `WhatsAppButton` (root layout; hidden on quizzes via `data-no-language`,
-  z-40 under dialogs), in the footer and on the Helpline. Never show a phone number to call.
+  **Telegram** (27 Dec 2026): `telegramUrl`, stored as `https://t.me/…` (null = hidden; default = the client's bot `@MyClassCourseHelplineBot`).
+  Shown by the floating `SupportButton` (root layout; one tap opens both, or the only one set; hidden on
+  quizzes via `data-no-language`, z-40 under dialogs), in the footer and on the Helpline. Never show a phone number to call.
   The operator line, **address** and Grievance Officer ARE shown (client, 6 Nov 2026): footer, About,
   Helpline and policies, all from the `operator` setting (`{{operator.*}}` tokens). The designation is
   "Founder, Class Course", never "CEO".

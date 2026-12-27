@@ -32,6 +32,7 @@ export const createClassLevelSchema = z.object({
   slug: slug.optional(),
   isActive: z.boolean().optional(),
   isCollection: z.boolean().optional(),
+  inSignupForm: z.boolean().optional(),
 });
 export const updateClassLevelSchema = createClassLevelSchema.partial();
 

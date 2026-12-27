@@ -437,8 +437,8 @@ body {
 body:has([data-no-language]) [data-language-button] {
   display: none;
 }
-/* Same for the floating WhatsApp button: no leaving a quiz mid-question. */
-body:has([data-no-language]) [data-whatsapp-button] {
+/* Same for the floating support button: no leaving a quiz mid-question. */
+body:has([data-no-language]) [data-support-button] {
   display: none;
 }
 
@@ -448,16 +448,16 @@ body:has([data-no-language]) [data-whatsapp-button] {
   to { width: 100%; }
 }
 
-/* With the floating WhatsApp button, the footer ends with room for it, so the
+/* With the floating support button, the footer ends with room for it, so the
    button never covers the copyright line or the last links. */
-body:has([data-whatsapp-button]) footer {
+body:has([data-support-button]) footer {
   padding-bottom: 5.5rem;
 }
 
 /* Ads Manager: the sticky phone ad (slot 12) sits at the very bottom, so the
-   WhatsApp button and the footer's end move up above it. */
+   support button and the footer's end move up above it. */
 @media (max-width: 767.98px) {
-  body:has([data-sticky-ad]) [data-whatsapp-button] {
+  body:has([data-sticky-ad]) [data-support-button] {
     bottom: calc(var(--sticky-ad-h, 4.5rem) + 2.25rem);
   }
   body:has([data-sticky-ad]) footer {

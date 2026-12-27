@@ -283,6 +283,8 @@ export function AccountActions({ user, onDone }: { user: UserDetail; onDone: () 
                     <Label htmlFor={`${id}-c`} className="text-sm font-semibold">Class</Label>
                     <select id={`${id}-c`} className={nativeSelect} value={details.classLevelId} onChange={(e) => setDetails((d) => ({ ...d, classLevelId: e.target.value }))}>
                       <option value="">Not set</option>
+                      {/* Their own class, even when the sign-up form no longer offers it */}
+                      {options && user.classLevel && !options.classes.some((c) => c.id === user.classLevel?.id) && <option value={user.classLevel.id}>{user.classLevel.name}</option>}
                       {options?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                     </select>
                   </div>

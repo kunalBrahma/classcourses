@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { whatsappHref, whatsappLabel } from "@/lib/whatsapp";
+import { telegramLabel } from "@/lib/telegram";
+import { TelegramIcon } from "@/components/site/telegram-icon";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
@@ -309,7 +311,7 @@ export function OperatorCard({ operator, className }: { operator: OperatorDetail
 }
 
 // ---------------------------------------------------------------------------
-// Helpline (the contact form, the support email, and WhatsApp when the admin set a number)
+// Helpline (the contact form, the support email, and WhatsApp / Telegram when the admin set them)
 // ---------------------------------------------------------------------------
 
 async function ContactPage({ page }: { page: SitePage | null }) {
@@ -367,6 +369,20 @@ async function ContactPage({ page }: { page: SitePage | null }) {
                 <span className="block text-sm text-muted-foreground">Or chat with us on WhatsApp</span>
                 <span translate="no" className="notranslate block font-heading text-base font-bold text-brand-amber-text">
                   {whatsappLabel(contact)}
+                </span>
+              </span>
+            </a>
+          )}
+
+          {contact.telegramUrl && (
+            <a href={contact.telegramUrl} target="_blank" rel="noopener noreferrer" className="card-3d lift flex items-center gap-4 rounded-2xl p-5">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#2aabee] text-white" aria-hidden="true">
+                <TelegramIcon className="size-7" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm text-muted-foreground">Or message us on Telegram</span>
+                <span translate="no" className="notranslate block font-heading text-base font-bold text-brand-amber-text [overflow-wrap:anywhere]">
+                  {telegramLabel(contact.telegramUrl) || "Open Telegram"}
                 </span>
               </span>
             </a>

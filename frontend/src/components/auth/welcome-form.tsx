@@ -50,6 +50,9 @@ export function WelcomeForm() {
     );
   }
 
+  // Their own class stays in the list, even when new students can't pick it any more
+  const mine = me.classLevel;
+  const formOptions = mine && !options.classes.some((c) => c.id === mine.id) ? { ...options, classes: [{ id: mine.id, name: mine.name, nativeName: null }, ...options.classes] } : options;
   const dobLocked = Boolean(me.dateOfBirth);
   const askName = !me.name;
   const firstTime = !me.profileComplete;
@@ -108,7 +111,7 @@ export function WelcomeForm() {
           </div>
         </div>
       )}
-      <ProfileFields value={draft} onChange={setDraft} options={options} dobLocked={dobLocked} />
+      <ProfileFields value={draft} onChange={setDraft} options={formOptions} dobLocked={dobLocked} />
       <SubmitButton loading={saving} loadingText="Saving…">
         {firstTime ? "Save and continue" : "Save changes"}
       </SubmitButton>

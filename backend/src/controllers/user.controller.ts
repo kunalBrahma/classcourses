@@ -77,7 +77,7 @@ export const getMyCoins = asyncHandler(async (req: AuthRequest, res: Response) =
 // decides whether parental consent is needed.
 export const updateMyProfile = asyncHandler(async (req: AuthRequest, res: Response) => {
   const body = req.body as { name?: string; phone?: string | null; classLevelId?: string; districtId?: string; dateOfBirth?: string; gender?: Gender };
-  const current = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.userId }, select: { dateOfBirth: true } });
+  const current = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.userId }, select: { dateOfBirth: true, classLevelId: true } });
 
   let dateOfBirth: Date | undefined;
   if (body.dateOfBirth !== undefined) {
@@ -93,7 +93,7 @@ export const updateMyProfile = asyncHandler(async (req: AuthRequest, res: Respon
     data: {
       name: body.name,
       phone: body.phone,
-      classLevelId: body.classLevelId === undefined ? undefined : await requireActiveClass(body.classLevelId),
+      classLevelId: body.classLevelId === undefined ? undefined : await requireActiveClass(body.classLevelId, current.classLevelId),
       districtId: body.districtId === undefined ? undefined : await requireActiveDistrict(body.districtId),
       dateOfBirth,
       gender: body.gender,

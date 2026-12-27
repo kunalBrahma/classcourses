@@ -88,6 +88,26 @@ describe("WhatsApp support number (contact setting)", () => {
   });
 });
 
+describe("Telegram support link (contact setting)", () => {
+  const put = (body: object) => api().put("/api/admin/settings/contact").set("Authorization", auth).send(body);
+
+  it("starts as the client's bot; accepts a link or a username, and clears with an empty one", async () => {
+    expect((await api().get("/api/settings/public")).body.settings.contact.telegramUrl).toBe("https://t.me/MyClassCourseHelplineBot");
+    for (const typed of ["https://t.me/classcourse", "t.me/classcourse/", "@classcourse", "classcourse", "http://telegram.me/classcourse"]) {
+      expect((await put({ telegramUrl: typed })).body.setting.value.telegramUrl).toBe("https://t.me/classcourse");
+    }
+    expect((await put({ telegramUrl: "https://t.me/+AbCdEf123456" })).body.setting.value.telegramUrl).toBe("https://t.me/+AbCdEf123456");
+    // Saving something else keeps it
+    expect((await put({ whatsappNumber: "https://wa.me/919876543210?text=hi" })).body.setting.value).toMatchObject({ whatsappNumber: "919876543210", telegramUrl: "https://t.me/+AbCdEf123456" });
+    expect((await api().get("/api/settings/public")).body.settings.contact.telegramUrl).toBe("https://t.me/+AbCdEf123456");
+    for (const bad of ["https://evil.example/classcourse", "javascript:alert(1)", "a b"]) expect((await put({ telegramUrl: bad })).status).toBe(400);
+    expect((await put({ telegramUrl: "" })).body.setting.value.telegramUrl).toBeNull();
+    // Cleared stays cleared: the default doesn't come back
+    expect((await api().get("/api/settings/public")).body.settings.contact.telegramUrl).toBeNull();
+    await api().delete("/api/admin/settings/contact").set("Authorization", auth);
+  });
+});
+
 describe("public settings", () => {
   it("exposes only non-secret groups, without auth", async () => {
     const res = await api().get("/api/settings/public");

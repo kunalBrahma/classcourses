@@ -41,8 +41,9 @@ export interface SocialLinks {
 
 export interface PublicSettings {
   site: { name: string; frontendUrl: string };
-  // WhatsApp (27 Nov 2026): number = digits with country code, null = hidden
-  contact: { email: string; whatsappNumber?: string | null; whatsappMessage?: string; whatsappFloating?: boolean };
+  // WhatsApp (27 Nov 2026): number = digits with country code, null = hidden.
+  // telegramUrl = full t.me link, null = hidden; whatsappFloating = the round support button
+  contact: { email: string; whatsappNumber?: string | null; whatsappMessage?: string; telegramUrl?: string | null; whatsappFloating?: boolean };
   social: SocialLinks;
   quiz: { questionsPerQuiz: number; secondsPerQuestion: number; passMark: number; dailyLimit: number };
   // validityDays: coins expire this many days after they're earned (client: 90)

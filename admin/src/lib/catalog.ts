@@ -24,8 +24,12 @@ export interface ClassLevel extends ClassRef {
   isActive: boolean;
   // Not a class students study in: shown in its own section on the site
   isCollection: boolean;
+  // Offered in the sign-up form (Catalog → Sign-up classes)
+  inSignupForm: boolean;
   subjectCount: number;
   quizCount: number;
+  // Students who chose this class
+  studentCount: number;
   // subjects per medium id
   subjectsByMedium: Record<string, number>;
 }

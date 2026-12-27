@@ -41,6 +41,7 @@ export const NAV: NavGroup[] = [
           { title: "Subjects & chapters", url: "/catalog/subjects", access: "content" },
           { title: "Mediums", url: "/catalog/mediums", access: "content" },
           { title: "Classes", url: "/catalog/classes", access: "content" },
+          { title: "Sign-up classes", url: "/catalog/signup-classes", access: "content" },
           { title: "Districts", url: "/catalog/districts", access: "content" },
         ],
       },
