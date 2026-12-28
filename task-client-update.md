@@ -338,6 +338,11 @@ Still needs the client or go-live: Cashfree sandbox run with the client's keys (
 - [x] The site's class lists are capped to Class 1–12 in code; anything else shows under "More to Explore"
 - [x] Telegram link received (@MyClassCourseHelplineBot) and set as the default
 
+### Client questions, 28 Dec 2026
+- [x] Search Console 404 on api.myclasscourse.in: the address now opens the site, and the whole API is "noindex"
+- [x] API "private": study content routes answer only the site's own server
+- [ ] The student site ran out of memory again on 28 Dec, 2:27 AM IST (about 8 hours after a deploy): find the cause
+
 ---
 
 ## Open questions for the client (answers change what we build)

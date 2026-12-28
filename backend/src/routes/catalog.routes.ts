@@ -13,6 +13,7 @@ import {
   search,
 } from "../controllers/catalog.controller";
 import { checkAnswerLimiter, searchLimiter } from "../middleware/rateLimiter";
+import { siteOnly } from "../middleware/siteOnly";
 import { validateBody } from "../middleware/validate.middleware";
 import { available as availableQuizzes } from "../controllers/quiz.controller";
 import { checkAnswerSchema } from "../validations/content.validation";
@@ -27,9 +28,10 @@ router.get("/videos", listVideos);
 router.get("/quiz-picker", quizPicker);
 router.get("/stats", catalogStats);
 router.get("/mediums/:medium", getMediumClasses);
-router.get("/mediums/:medium/classes/:classSlug", getClassSubjects);
-router.get("/mediums/:medium/classes/:classSlug/subjects/:subject", getSubject);
-router.get("/mediums/:medium/classes/:classSlug/subjects/:subject/chapters/:chapter", getChapter);
+// The study content itself: read by the site's server only (it renders the pages)
+router.get("/mediums/:medium/classes/:classSlug", siteOnly, getClassSubjects);
+router.get("/mediums/:medium/classes/:classSlug/subjects/:subject", siteOnly, getSubject);
+router.get("/mediums/:medium/classes/:classSlug/subjects/:subject/chapters/:chapter", siteOnly, getChapter);
 
 // Quizzes on a page: ?chapterId= | ?subjectId= | ?mediumId=&classId= (or &classSlug=)
 router.get("/quizzes", availableQuizzes);

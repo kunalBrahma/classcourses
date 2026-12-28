@@ -19,6 +19,8 @@ import { apiLimiter } from "./middleware/rateLimiter";
 import { cashfreeWebhook, razorpayWebhook } from "./controllers/payments.controller";
 import { getAdFrame } from "./controllers/ads.controller";
 import { globalErrorHandler, notFoundHandler } from "./middleware/error.middleware";
+import { requireSetting } from "./services/settings.service";
+import { asyncHandler } from "./utils/asyncHandler";
 import prisma from "./config/prisma";
 
 // The Express app, without listen() — imported by server.ts and by the API tests.
@@ -38,6 +40,12 @@ const corsOptions = {
 };
 
 app.use(helmet());
+// Keep the API out of Google. A header, not a robots.txt block: Google must be
+// able to fetch a URL to see "noindex", and to load the data the site's pages use.
+app.use((_req, res, next) => {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  next();
+});
 app.use(cors(corsOptions));
 // Razorpay webhook needs the exact raw bytes for its signature, so it is
 // registered BEFORE the JSON body parser.
@@ -50,6 +58,12 @@ app.use(express.json({ limit: "3mb" }));
 // The document a CODE ad (Adsterra…) runs in, framed by the site: before the
 // backstop, because every page view frames a few (cached in memory, cheap).
 app.get("/api/ad-frame/:slot/:device", getAdFrame);
+
+// Nobody has a reason to open the API's address itself: send them to the site
+// (it used to answer 404, which Search Console reported).
+app.get("/", asyncHandler(async (_req, res) => {
+  res.redirect(301, (await requireSetting("site")).frontendUrl);
+}));
 
 // Whole-API backstop (per IP); each sensitive route adds its own tighter limit.
 app.use("/api", apiLimiter);

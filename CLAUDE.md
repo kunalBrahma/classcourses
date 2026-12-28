@@ -61,6 +61,10 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
   - Deleting a subject that has chapters needs `?force=true`.
   - A medium that has subjects can't be deleted; set it inactive instead.
   - Deleting a part moves its chapters to the no-part group.
+- **Site-only routes** (28 Dec 2026, `middleware/siteOnly.ts`): the class, subject and chapter routes (the study
+  content) answer only the student site's server (`X-Internal-Key` = `INTERNAL_API_KEY`), 403 to anyone else.
+  Read them in `server-api.ts` only, never from the browser. Open while the key is unset (local) and in tests
+  (`siteOnlySwitch`). The whole API sends `X-Robots-Tag: noindex`; `/` redirects to the site.
 - **Seed** (`npm run seed`, data in `prisma/seed-data/catalog.ts`) only
   creates what is missing and never overwrites admin edits.
 - **Tests** call `seedCatalog()` from `prisma/seed.ts`. When you add a new
