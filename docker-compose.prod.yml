@@ -102,7 +102,7 @@ services:
       # Server-side catalog reads stay on the compose network.
       API_INTERNAL_URL: http://backend:3000
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:-}
-      # Room for bursts of page refreshes; the caches are capped in frontend/next.config.ts
+      # Room for bursts of page refreshes; the caches are capped in frontend/next.config.ts and cache-handlers/memory.js
       NODE_OPTIONS: --max-old-space-size=448
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3100}:3000"

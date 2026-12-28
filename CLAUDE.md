@@ -639,9 +639,12 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
     visit). **Never `{ expire: 0 }`**: with Cache Components it left the course pages' prebuilt parts as
     holes that in-app navigation never received, so every tap crashed with React #412 "This page couldn't
     load" after any admin save (found 27 Nov 2026).
-- **Memory:** `cacheMaxMemorySize` (16 MB, `next.config.ts`) and the 448 MB heap in
-  `docker-compose.prod.yml` belong together: Next keeps two caches of that size and counts
-  characters, not memory. With the 50 MB default the live site ran out of memory every few hours.
+- **Memory:** `"use cache"` data lives in our own store, `frontend/cache-handlers/memory.js` (production only). Next's
+  built-in one kept the whole request (~125 KB) with every entry but counted only its few bytes, so bots asking for
+  thousands of addresses that don't exist crashed the site every ~8 hours (root cause found 28 Dec 2026; Sentry can't
+  show it, the process dies first). Never go back to the built-in store without repeating that test; compare the file
+  with Next's `cache-handlers/default.js` on a Next upgrade. `cacheMaxMemorySize` (16 MB, `next.config.ts`), the store's
+  own 16 MB and the 448 MB heap in `docker-compose.prod.yml` belong together.
 - **Signed-in visitors never see a sign-up or sign-in form or "Join free":** wrap such pages in
   `GuestOnly`, use `JoinOrProfile` for buttons (`components/auth/`).
 - **Cookies:** read and write through `src/lib/cookies.ts` (`document.cookie` throws in some browsers).

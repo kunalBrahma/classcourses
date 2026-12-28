@@ -341,7 +341,8 @@ Still needs the client or go-live: Cashfree sandbox run with the client's keys (
 ### Client questions, 28 Dec 2026
 - [x] Search Console 404 on api.myclasscourse.in: the address now opens the site, and the whole API is "noindex"
 - [x] API "private": study content routes answer only the site's own server
-- [ ] The student site ran out of memory again on 28 Dec, 2:27 AM IST (about 8 hours after a deploy): find the cause
+- [x] The student site ran out of memory again on 28 Dec, 2:27 AM IST: Next's data cache kept a whole request per junk address (bots); replaced with `frontend/cache-handlers/memory.js`
+- [ ] Some connections to the VPS fail before they open (network in front of the server): ask the hosting company
 
 ---
 
