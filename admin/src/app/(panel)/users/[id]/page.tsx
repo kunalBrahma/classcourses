@@ -273,7 +273,7 @@ function ProfileCard({ user }: { user: UserDetail }) {
         </>
       ),
     },
-    { label: "Mobile (optional)", value: user.phone ? formatPhone(user.phone) : <span className="text-muted-foreground">Not given</span> },
+    { label: "Mobile", value: user.phone ? formatPhone(user.phone) : <span className="text-muted-foreground">Not given</span> },
     { label: "Signs in with", value: user.signsInWithGoogle ? "Google" : "Email and password" },
   ];
   return (

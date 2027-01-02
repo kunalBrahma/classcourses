@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { API_URL, apiJson } from "@/lib/api";
 import { getAccessToken } from "@/lib/auth";
 import { catalogHref, chapterName } from "@/lib/catalog";
@@ -99,8 +100,25 @@ export const targetOf = (quiz: Pick<AvailableQuiz, "id">, chapterId?: string): Q
   quiz.id === "auto" ? { chapterId: chapterId! } : { quizId: quiz.id };
 
 // Starts (or resumes today's unfinished attempt of) a quiz.
-export const startQuiz = (target: QuizTarget) =>
-  apiJson<{ resumed: boolean; attempt: Attempt }>("/api/quiz/start", { method: "POST", json: target });
+export const startQuiz = async (target: QuizTarget) => {
+  const started = await apiJson<{ resumed: boolean; attempt: Attempt }>("/api/quiz/start", { method: "POST", json: target });
+  if (!started.resumed) track("quiz_start", quizParams(started.attempt));
+  return started;
+};
+
+// How a quiz is named in Analytics
+const quizParams = (a: Attempt) => ({
+  quiz_name: attemptLabel(a, true),
+  quiz_type: a.quiz ? "custom" : "chapter",
+  class_name: a.chapter?.classLevel.name,
+  subject_name: a.chapter?.subject.name,
+});
+
+/** Call once, when the answer that finished the quiz comes back. */
+export const trackQuizFinished = (a: Attempt) => {
+  track("quiz_complete", { ...quizParams(a), score: a.score ?? undefined, total: a.total, passed: a.passed ?? false });
+  if (a.coinsAwarded > 0) track("earn_virtual_currency", { virtual_currency_name: "coins", value: a.coinsAwarded });
+};
 
 // Fire-and-forget pause that survives the page closing (pagehide / tab switch).
 // Mid-question the server counts that question as wrong (the agreed rule).

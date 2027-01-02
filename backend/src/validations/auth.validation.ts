@@ -4,17 +4,19 @@ import { GENDERS } from "../services/profile.service";
 // Indian mobile number: accepts spaces, dashes and a +91 / 91 / 0 prefix,
 // and is stored as the plain 10 digits.
 export const phoneSchema = z
-  .string()
+  .string({ required_error: "Enter your mobile number", invalid_type_error: "Enter your mobile number" })
   .transform((v) => v.replace(/[\s()-]/g, "").replace(/^(\+?91|0)(?=\d{10}$)/, ""))
   .refine((v) => /^[6-9]\d{9}$/.test(v), "Enter a 10-digit mobile number");
 
-// Optional mobile number: "" or null = none.
-const phoneOrNone = z.union([z.literal("").transform(() => null), z.null(), phoneSchema]);
-// At sign-up, missing also means none.
-export const optionalPhoneSchema = phoneOrNone.optional().transform((v) => v ?? null);
+// Optional mobile number (Helpline form): "", null or missing = none.
+export const optionalPhoneSchema = z
+  .union([z.literal("").transform(() => null), z.null(), phoneSchema])
+  .optional()
+  .transform((v) => v ?? null);
 
 // The student profile (rules in src/services/profile.service.ts): class,
-// district, date of birth ("YYYY-MM-DD") and gender. No school name.
+// district, date of birth ("YYYY-MM-DD") and gender. No school name. The mobile
+// number is required too (client, 2 Jan 2027).
 export const genderSchema = z.enum(GENDERS, {
   errorMap: () => ({ message: "Please choose male, female or other" }),
 });
@@ -36,17 +38,17 @@ export const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8, "Password must be at least 8 characters"),
   name: z.string().trim().min(1, "Name is required").max(80),
-  phone: optionalPhoneSchema,
+  phone: phoneSchema,
   ...profileFields,
   ...referralFields,
 });
 
 // "Complete your profile" and later edits. Every field is optional so the
 // student can change one thing; the date of birth can only be set once.
-// phone: missing = keep, "" or null = remove.
+// phone: missing = keep; it can be changed, never removed.
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(80).optional(),
-  phone: phoneOrNone.optional(),
+  phone: phoneSchema.optional(),
   classLevelId: profileFields.classLevelId.optional(),
   districtId: profileFields.districtId.optional(),
   dateOfBirth: profileFields.dateOfBirth.optional(),

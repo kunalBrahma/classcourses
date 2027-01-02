@@ -75,7 +75,7 @@ export function AnnouncementDialog({ target, onClose, onSaved }: { target: { ite
     setUploading(true);
     setError(null);
     try {
-      update({ picture: await uploadPicture(file, 1200) });
+      update({ picture: await uploadPicture(file) });
     } catch (err) {
       setError((err as ApiError).message);
     } finally {
@@ -150,7 +150,7 @@ export function AnnouncementDialog({ target, onClose, onSaved }: { target: { ite
                 )}
                 {uploading && <span className="absolute inset-0 grid place-items-center bg-background/60"><Loader2Icon className="size-5 animate-spin" /></span>}
               </button>
-              <p className="text-xs text-muted-foreground">Shown whole, never cut off. PNG, JPG or WebP.</p>
+              <p className="text-xs text-muted-foreground">Shown big, above the text, and never cut off. A wide picture (1600 px or more) looks sharpest. PNG, JPG or WebP.</p>
               {form.picture && (
                 <Button type="button" variant="ghost" size="sm" className="h-8 px-2 text-destructive hover:text-destructive" onClick={() => update({ picture: null })}><XIcon /> Remove</Button>
               )}

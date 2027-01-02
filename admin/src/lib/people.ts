@@ -24,7 +24,7 @@ export interface UserRow {
   age: number | null;
   isMinor: boolean | null; // null = no date of birth yet
   profileComplete: boolean;
-  missingProfile: ("classLevel" | "district" | "dateOfBirth" | "gender")[];
+  missingProfile: ("classLevel" | "district" | "dateOfBirth" | "gender" | "phone")[];
   // Picks the student's avatar (27 Nov 2026); null for older accounts until they choose
   gender: Gender | null;
   medium: { name: string } | null;
@@ -88,6 +88,7 @@ export const MISSING_LABEL: Record<UserRow["missingProfile"][number], string> = 
   district: "district",
   dateOfBirth: "date of birth",
   gender: "gender",
+  phone: "mobile number",
 };
 
 export interface CoinTxn {
@@ -156,7 +157,7 @@ export interface UserDetail {
   age: number | null;
   isMinor: boolean | null; // null = no date of birth yet
   profileComplete: boolean;
-  missingProfile: ("classLevel" | "district" | "dateOfBirth" | "gender")[];
+  missingProfile: ("classLevel" | "district" | "dateOfBirth" | "gender" | "phone")[];
   // Picks the student's avatar (27 Nov 2026); null for older accounts until they choose
   gender: Gender | null;
   signsInWithGoogle: boolean;

@@ -55,7 +55,7 @@ import {
 export const ORDER_HOLD_MINUTES = 30;
 // The gateways' minimum charge is ₹1.
 export const RAZORPAY_MIN_PAISE = 100;
-// Cashfree needs a customer phone on every order; the student's is optional
+// Cashfree needs a customer phone on every order; older accounts may have none yet
 // (client, 6 Nov 2026). Without one, this placeholder is sent (open question
 // for the client: Cashfree may ask the student for a number at checkout).
 export const CASHFREE_PLACEHOLDER_PHONE = "9999999999";

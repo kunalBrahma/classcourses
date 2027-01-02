@@ -6,7 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { CheckCircle2Icon, Clock3Icon, Loader2Icon, XCircleIcon } from "lucide-react";
 import { announceCoinsChanged, useRequireSignIn } from "@/components/site/account-menu";
 import { ApiError, apiJson } from "@/lib/api";
-import { announceNotesChanged } from "@/lib/notes";
+import { trackPurchase } from "@/lib/analytics";
+import { announceNotesChanged, OrderView } from "@/lib/notes";
 import { getAccessToken } from "@/lib/auth";
 
 type State = { kind: "checking" } | { kind: "paid"; refunded: boolean } | { kind: "failed"; message: string } | { kind: "waiting" } | { kind: "missing" };
@@ -26,11 +27,12 @@ export function PaymentReturn() {
     const check = async () => {
       tries += 1;
       try {
-        const res = await apiJson<{ status: "PAID" | "PENDING" | "REFUNDED" }>("/api/payments/verify", { method: "POST", json: { orderId } });
+        const res = await apiJson<{ status: "PAID" | "PENDING" | "REFUNDED"; order: OrderView }>("/api/payments/verify", { method: "POST", json: { orderId } });
         if (stopped) return;
         if (res.status === "PAID" || res.status === "REFUNDED") {
           stopped = true;
           setState({ kind: "paid", refunded: res.status === "REFUNDED" });
+          if (res.status === "PAID") trackPurchase(res.order, { id: res.order.noteId, title: res.order.note?.title });
           announceNotesChanged();
           announceCoinsChanged();
           return;

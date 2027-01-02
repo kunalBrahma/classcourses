@@ -1,3 +1,4 @@
+import { picture, WIDE } from "@/lib/images";
 import { Suspense } from "react";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { splitHtmlInHalf } from "@/lib/split-html";
@@ -72,7 +73,9 @@ async function PostContent({ params }: { params: Props["params"] }) {
         {post.coverImageUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- admin upload, shown whole at its stored size
           <img
-            src={post.coverImageUrl}
+            {...picture(post.coverImageUrl, WIDE)}
+            sizes="(min-width: 800px) 768px, calc(100vw - 32px)"
+            fetchPriority="high"
             alt={post.coverAlt}
             width={post.coverWidth ?? undefined}
             height={post.coverHeight ?? undefined}

@@ -9,6 +9,7 @@ import { LanguageLoader } from "@/components/site/language-loader";
 import { ProfileGate } from "@/components/auth/profile-gate";
 import { ConsentBanner } from "@/components/consent/consent-banner";
 import { getSiteSettings } from "@/lib/server-api";
+import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { AdsenseHead } from "@/components/ads/adsense-head";
 import { FooterAd, HeaderAd, MobileStickyAd } from "@/components/ads/site-ads";
 import "./globals.css";
@@ -56,6 +57,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <AdsenseHead adsense={adsense} />
+        <GoogleAnalytics />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <a
             href="#main"

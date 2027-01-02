@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { FormError, SubmitButton } from "@/components/auth/form-bits";
 import { forgetReferral } from "@/lib/referral";
 import { ApiError, publicJson } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { setTokens } from "@/lib/auth";
 import { whereAfterSignIn } from "@/lib/profile";
 
@@ -44,6 +45,7 @@ export function VerifyCodeStep({ email, retryAfter = 60, next, onBack }: { email
       });
       setTokens(data.accessToken, data.refreshToken);
       forgetReferral(); // counted now
+      track("sign_up", { method: "email" });
       router.push(await whereAfterSignIn(next));
       router.refresh();
     } catch (err) {

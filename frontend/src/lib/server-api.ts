@@ -84,7 +84,7 @@ const FALLBACK_SETTINGS: PublicSettings = {
     address: "Rangaloo, Nagaon, Assam, 782427",
     grievanceName: "Mr. Ajaharul Ahmed",
     grievanceDesignation: "Founder, Class Course",
-    grievanceEmail: "mrajaharulahmed.business@gmail.com",
+    grievanceEmail: "grievanceofficer@myclasscourse.in",
     replyWithinHours: 48,
     resolveWithinDays: 7,
   },

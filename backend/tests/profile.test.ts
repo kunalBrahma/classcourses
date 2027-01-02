@@ -6,7 +6,7 @@ import { ageOn, ensureDefaultDistricts, parseDateOfBirth } from "../src/services
 import { api, createUserAndLogin } from "./helpers";
 
 // Student profile (client requirements of 6 Nov 2026): class, district and
-// date of birth at sign-up, phone optional, and "complete your profile" for
+// date of birth and phone at sign-up, and "complete your profile" for
 // Google sign-ups and older accounts. Gender (27 Nov 2026) is required the same
 // way: it picks the student's avatar.
 
@@ -26,7 +26,7 @@ const adminApi = {
 const signUp = (email: string, extra: Record<string, unknown> = {}) =>
   api()
     .post("/api/auth/register")
-    .send({ email, password: "Password123!", name: "Riya", classLevelId: classId, districtId, dateOfBirth: "2013-08-20", gender: "FEMALE", ...extra });
+    .send({ email, password: "Password123!", name: "Riya", classLevelId: classId, districtId, dateOfBirth: "2013-08-20", gender: "FEMALE", phone: "9876543210", ...extra });
 
 beforeAll(async () => {
   await seedCatalog();
@@ -72,7 +72,7 @@ describe("default districts", () => {
 });
 
 describe("sign-up", () => {
-  it("needs class, district, date of birth and gender; phone and school are not asked", async () => {
+  it("needs class, district, date of birth, gender and phone; school is not asked", async () => {
     expect((await signUp("a1@test.local", { classLevelId: undefined })).status).toBe(400);
     expect((await signUp("a2@test.local", { districtId: undefined })).status).toBe(400);
     expect((await signUp("a3@test.local", { dateOfBirth: undefined })).status).toBe(400);
@@ -86,10 +86,12 @@ describe("sign-up", () => {
     expect(badGender.status).toBe(400);
     expect(JSON.stringify(badGender.body)).toMatch(/male, female or other/);
 
+    expect((await signUp("a10@test.local", { phone: undefined })).status).toBe(400);
+
     const ok = await signUp("riya@test.local");
     expect(ok.status).toBe(201);
     const saved = await prisma.user.findUniqueOrThrow({ where: { email: "riya@test.local" } });
-    expect(saved).toMatchObject({ classLevelId: classId, districtId, phone: null, gender: "FEMALE" });
+    expect(saved).toMatchObject({ classLevelId: classId, districtId, phone: "9876543210", gender: "FEMALE" });
     expect(saved.dateOfBirth?.toISOString()).toBe("2013-08-20T00:00:00.000Z");
   });
 
@@ -121,26 +123,29 @@ describe("complete your profile (Google sign-ups, older accounts)", () => {
   it("lists what's missing, then fills it in", async () => {
     const student = await createUserAndLogin("STUDENT", { dateOfBirth: null });
     const me = async () => (await api().get("/api/auth/me").set("Authorization", student.auth)).body.user;
-    expect(await me()).toMatchObject({ profileComplete: false, missingProfile: ["classLevel", "district", "dateOfBirth", "gender"], dateOfBirth: null, gender: null, isMinor: null });
+    expect(await me()).toMatchObject({ profileComplete: false, missingProfile: ["classLevel", "district", "dateOfBirth", "gender", "phone"], dateOfBirth: null, gender: null, isMinor: null });
 
     const patch = (body: object) => api().patch("/api/users/me/profile").set("Authorization", student.auth).send(body);
     // One field at a time is fine
-    expect((await patch({ classLevelId: classId })).body.user).toMatchObject({ profileComplete: false, missingProfile: ["district", "dateOfBirth", "gender"] });
+    expect((await patch({ classLevelId: classId })).body.user).toMatchObject({ profileComplete: false, missingProfile: ["district", "dateOfBirth", "gender", "phone"] });
     expect((await patch({ districtId: "not-a-uuid" })).status).toBe(400);
     expect((await patch({ dateOfBirth: "2099-01-01" })).status).toBe(400);
     expect((await patch({ gender: "unknown" })).status).toBe(400);
 
-    // Everything but the gender: still incomplete (older accounts pick it once)
-    const almost = await patch({ districtId, dateOfBirth: "2005-01-15", phone: "98765 43210", name: "Bitu" });
-    expect(almost.body.user).toMatchObject({ profileComplete: false, missingProfile: ["gender"] });
-    const done = await patch({ gender: "MALE" });
+    // Everything but the phone: still incomplete (older accounts add it once)
+    const almost = await patch({ districtId, dateOfBirth: "2005-01-15", gender: "MALE", name: "Bitu" });
+    expect(almost.body.user).toMatchObject({ profileComplete: false, missingProfile: ["phone"] });
+    expect((await patch({ phone: "12345" })).status).toBe(400);
+    const done = await patch({ phone: "98765 43210" });
     expect(done.status).toBe(200);
     expect(done.body.user).toMatchObject({ profileComplete: true, isMinor: false, dateOfBirth: "2005-01-15", phone: "9876543210", name: "Bitu", gender: "MALE" });
     expect(await me()).toMatchObject({ profileComplete: true });
 
-    // Class and district can change later; phone kept unless sent, "" removes it
+    // Class and district can change later; phone kept unless sent, never removed
     expect((await patch({ classLevelId: otherClassId })).body.user).toMatchObject({ classLevel: { id: otherClassId }, phone: "9876543210" });
-    expect((await patch({ phone: "" })).body.user.phone).toBeNull();
+    expect((await patch({ phone: "" })).status).toBe(400);
+    expect((await patch({ phone: null })).status).toBe(400);
+    expect((await patch({ phone: "9123456780", name: "Bitu Das" })).body.user).toMatchObject({ phone: "9123456780", name: "Bitu Das" });
     // Gender can change later (it's only the avatar)
     expect((await patch({ gender: "OTHER" })).body.user).toMatchObject({ gender: "OTHER", profileComplete: true });
 

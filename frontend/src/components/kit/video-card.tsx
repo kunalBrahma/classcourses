@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronRightIcon, PlayIcon } from "lucide-react";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 export type VideoFormat = "LANDSCAPE" | "SHORT";
@@ -38,6 +39,11 @@ export function VideoCard({ youtubeId, format, title, tag, chapterLabel, href, f
     if (!e.currentTarget.src.endsWith("/hqdefault.jpg")) e.currentTarget.src = `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
   };
 
+  const play = () => {
+    setPlaying(true);
+    track("video_play", { video_id: youtubeId, video_title: title, video_format: short ? "short" : "lesson" });
+  };
+
   return (
     <article className={cn("card-3d group/card flex flex-col overflow-hidden rounded-[15px] p-0", !fluid && (tall ? "w-44" : "w-64 sm:w-72"), className)}>
       <div className={cn("relative overflow-hidden bg-black", tall ? "aspect-[9/16]" : "aspect-video")}>
@@ -50,7 +56,7 @@ export function VideoCard({ youtubeId, format, title, tag, chapterLabel, href, f
             className="absolute inset-0 size-full border-0"
           />
         ) : (
-          <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 overflow-hidden" aria-label={`Play ${title}`}>
+          <button type="button" onClick={play} className="group absolute inset-0 overflow-hidden" aria-label={`Play ${title}`}>
             {boxed && (
               // eslint-disable-next-line @next/next/no-img-element -- YouTube thumbnail, external host
               <img src={thumb} onError={fallback} alt="" loading="lazy" decoding="async" aria-hidden="true" className="absolute inset-0 size-full scale-110 object-cover opacity-70 blur-xl" />

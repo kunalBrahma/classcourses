@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { BookmarkIcon, CheckIcon, HeartIcon, LinkIcon, Share2Icon } from "lucide-react";
 import { useSignedIn } from "@/components/site/account-menu";
+import { track } from "@/lib/analytics";
 import { ApiError } from "@/lib/api";
 import { getReactions, ReactionState, ReactionTarget, setReaction } from "@/lib/engagement";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,8 @@ export function ReactionBar({ target, title, className }: { target: ReactionTarg
     return () => clearTimeout(id);
   }, []);
 
+  const item = { content_type: "chapterId" in target ? "chapter" : "blog_post", item_id: key, item_name: title };
+
   const toggle = async (kind: "like" | "save") => {
     if (!signedIn) {
       router.push(`/login?next=${encodeURIComponent(pathname)}`);
@@ -55,6 +58,7 @@ export function ReactionBar({ target, title, className }: { target: ReactionTarg
     setMessage(null);
     try {
       setState(await setReaction(kind, target, on));
+      if (on) track(kind, item);
       if (kind === "save") setMessage(on ? "Saved to your profile" : "Removed from Saved");
     } catch (err) {
       setState(state);
@@ -70,6 +74,7 @@ export function ReactionBar({ target, title, className }: { target: ReactionTarg
       await navigator.clipboard.writeText(url());
       setCopied(true);
       setMessage("Link copied");
+      track("share", { method: "copy_link", ...item });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setMessage("Couldn't copy. Copy the address from your browser instead.");
@@ -78,6 +83,7 @@ export function ReactionBar({ target, title, className }: { target: ReactionTarg
   const share = async () => {
     try {
       await navigator.share({ title, url: url() });
+      track("share", { method: "share_sheet", ...item });
     } catch {
       // Cancelled: nothing to do
     }

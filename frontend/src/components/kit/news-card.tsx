@@ -1,4 +1,5 @@
 import { ArrowUpRightIcon, NewspaperIcon } from "lucide-react";
+import { CARD, picture } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
 // An external news link (admin-managed, /api/content/news). Opens in a new tab.
@@ -23,7 +24,7 @@ export function NewsCard({ source, title, url, imageUrl, fluid, className }: {
       <div className="relative aspect-video overflow-hidden bg-gradient-to-br from-brand-amber to-brand-amber-text">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- admin upload on the public bucket
-          <img src={imageUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover transition duration-300 group-hover:scale-105" />
+          <img {...picture(imageUrl, CARD)} sizes={fluid ? "(min-width: 640px) 400px, calc(100vw - 32px)" : "288px"} alt="" loading="lazy" decoding="async" className="size-full object-cover transition duration-300 group-hover:scale-105" />
         ) : (
           <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
             <span className="grid size-14 place-items-center rounded-2xl bg-white/15 text-white backdrop-blur-sm">

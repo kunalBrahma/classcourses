@@ -76,7 +76,7 @@ export const getMyCoins = asyncHandler(async (req: AuthRequest, res: Response) =
 // once by the student; changing it goes through the Helpline, because it
 // decides whether parental consent is needed.
 export const updateMyProfile = asyncHandler(async (req: AuthRequest, res: Response) => {
-  const body = req.body as { name?: string; phone?: string | null; classLevelId?: string; districtId?: string; dateOfBirth?: string; gender?: Gender };
+  const body = req.body as { name?: string; phone?: string; classLevelId?: string; districtId?: string; dateOfBirth?: string; gender?: Gender };
   const current = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.userId }, select: { dateOfBirth: true, classLevelId: true } });
 
   let dateOfBirth: Date | undefined;

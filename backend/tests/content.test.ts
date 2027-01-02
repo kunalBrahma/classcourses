@@ -318,6 +318,25 @@ describe("videos", () => {
     }
   });
 
+  it("lists every video for Admin → Videos: newest first, with its place, search and pages", async () => {
+    const list = (q = "") => api().get(`/api/admin/videos${q}`).set("Authorization", admin);
+    const made: string[] = [];
+    for (let i = 1; i <= 21; i++) {
+      const v = await post(`/api/admin/chapters/${chapterId}/videos`, { url: "https://youtu.be/ddddddddddd", title: i === 1 ? "Find Me" : `List ${i}` });
+      made.push(v.body.video.id);
+    }
+    const first = await list();
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({ page: 1, totalPages: 2 });
+    expect(first.body.videos).toHaveLength(20);
+    expect(first.body.videos[0]).toMatchObject({ title: "List 21", chapter: { id: chapterId, subject: { medium: { name: expect.any(String) }, classLevel: { name: expect.any(String) } } } });
+    expect((await list("?page=2")).body.videos.length).toBeGreaterThanOrEqual(1);
+    expect((await list("?q=find%20me")).body).toMatchObject({ total: 1, videos: [{ title: "Find Me" }] });
+    expect((await list("?page=0")).status).toBe(400);
+    expect((await api().get("/api/admin/videos")).status).toBe(401);
+    for (const id of made) await api().delete(`/api/admin/videos/${id}`).set("Authorization", admin);
+  });
+
   it("puts chosen videos on the home page, newest first, from visible chapters only", async () => {
     const featured = async () =>
       (await api().get("/api/catalog/videos/featured")).body.videos as { id: string; format: string; chapter: { href: string } }[];

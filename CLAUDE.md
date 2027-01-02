@@ -559,6 +559,8 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
     styles stored HTML.
   - `uploadImage(file)` (`src/lib/upload.ts`): presigned PUT to the public
     bucket. It **needs the bucket CORS rule** (Settings → Storage shows it).
+  - **Videos page** (`(panel)/videos`, 2 Jan 2027, in the menu under Content): adds a video to any chapter and lists them all
+    (`GET /api/admin/videos?q&page`). It shares `AddVideoCard` / `VideoList` with the chapter's Videos tab.
   - Chapter content lives in `components/admin/content/*`; types are in
     `src/lib/content.ts`.
   - Quiz builder UI: `components/admin/quiz-builder/` (`QuizBuilder`,
@@ -726,6 +728,11 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
   focus, which made Razorpay's window unclickable. Do the same for any other
   third-party popup opened from a dialog. Without Razorpay keys, browser tests stub
   `checkout.razorpay.com` and the payment endpoints with request interception.
+- **Uploaded pictures** (2 Jan 2027): show them with `{...picture(url, WIDE | CARD | THUMB)}` + `sizes` from
+  `frontend/src/lib/images.ts`, never the raw R2 address. The site's own `/_next/image` resizes them to WebP and lets
+  browsers keep them; the R2 address is a second host with no cache time and made the banner the slow LCP. Allowed hosts are
+  `IMAGE_HOSTS` there (other hosts are used as they are): **if the storage Public URL changes, add the new host.**
+  Files in `public/brand/` are cached 30 days, so a changed logo needs a new file name. `inlineCss` was measured and rejected.
 - **Page weight:** the header's search, medium switcher and menu (Radix) and
   the buy window load on first tap (`components/site/lazy-header.tsx`,
   `next/dynamic`). Keep new heavy UI out of the first load the same way.
@@ -789,7 +796,10 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
   check for that before comparing. Admins can't use it. An unverified sign-up with the same email loses its password.
 - **Student profile (6 Nov 2026):** class (`User.classLevelId`), district (`District` table,
   admin Catalog → Districts, never an enum) and date of birth (`User.dateOfBirth`, DATE; set once
-  by the student) are asked at `/register`; phone is optional. **Gender** (27 Nov 2026,
+  by the student) are asked at `/register`. **Phone is required** (2 Jan 2027, client: study updates on WhatsApp): at sign-up,
+  in `profileComplete` (older accounts add it once at `/welcome`), and a student can change but never remove it;
+  Cashfree keeps its placeholder for accounts without one. The name is always editable at `/welcome` (right after
+  Google sign-in and later from Profile → Edit profile). **Gender** (27 Nov 2026,
   `User.gender` MALE|FEMALE|OTHER, required, can be changed later) picks the student's avatar:
   `GenderAvatar` (`frontend/src/components/kit/gender-avatar.tsx`, copy in
   `admin/src/components/admin/users/`; keep them in step), shown through `StudentAvatar`
@@ -799,14 +809,14 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
   `isMinor`. Google sign-ups and older accounts are sent to `/welcome` by `ProfileGate`
   (root layout) and by `whereAfterSignIn()` after any sign-in. Default districts are added by
   `ensureDefaultDistricts()` at API start-up only while the table is empty.
-- **Sign-up needs an email code.** `/register` (name, email, class, district, date of birth, optional phone, password) creates the
+- **Sign-up needs an email code.** `/register` (name, email, class, district, date of birth, phone, password) creates the
   student with `emailVerified: false` and emails a 6-digit code; no tokens until
   `POST /api/auth/verify-email`. Login of an unverified account answers 403 with
   `code: "EMAIL_NOT_VERIFIED"` (AppError's optional third argument; the frontend's
   `ApiError.code`). Code rules live only in `backend/src/services/emailVerification.service.ts`;
   the UI step is `components/auth/verify-code.tsx`. Accounts made any other way
-  (seed, create-admin, tests) default to verified. Phone is an **optional** 10-digit Indian
-  mobile (`phoneSchema` / `optionalPhoneSchema` in `auth.validation.ts`), shown to admins
+  (seed, create-admin, tests) default to verified. Phone is a 10-digit Indian
+  mobile (`phoneSchema` in `auth.validation.ts`; `optionalPhoneSchema` is the Helpline form's), shown to admins
   only; the "no phone number" rule is about the site's own contact details. Tests that sign
   up use `signupProfile()` from `tests/helpers.ts`.
 
@@ -827,6 +837,7 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
   a column on both tables, `toSaved()` and `assertVisible()`.
 - Blog rules: `blog.service.ts` (`publicBlogPostWhere()`: PUBLISHED and `publishedAt <= now`). Site `/blog`,
   `/blog/[slug]`; readers `getBlogList` / `getBlogPost` / `getBlogSlugs` (tag `blog`).
+- Announcement pictures are big, above the text and never cropped (client, 2 Jan 2027).
 - Announcements: `visibleAnnouncements(userId?)`; home renders the "everyone" ones on the server, a student's
   own are fetched in the browser (`components/home/announcements.tsx`).
 - Notifications: `notifyUser()` for the site's own messages (never throws; call it after the change it
@@ -883,6 +894,16 @@ question-answers, MCQ quizzes, premium PDF notes and videos.
   bodies, query values, database values and stack-frame variables. **No Session Replay** (owner's choice).
   Keep it that way unless the owner and the Privacy Policy say otherwise; never `Sentry.setUser` with
   a name or email.
+
+### Google Analytics (2 Jan 2027)
+- GA4 `G-JBBVX85SDZ`, student site only (not the admin). All of it is in `frontend/src/lib/analytics.ts`, started by
+  `<GoogleAnalytics />` in the root layout; runs only on `myclasscourse.in` (nothing from dev or local builds).
+- **Never send `page_view` by hand**: GA's own history tracking counts in-app navigation, so every page would count twice.
+  That needs "Page changes based on browser history events" ON in GA's Enhanced measurement. Options given to
+  `gtag("config")` are ignored by this property; only `consent` and `set` work.
+- Never measured: a visit that starts on `/consent/<token>` (the address is a secret). Add any new secret-in-URL page to `NEVER_FROM`.
+- New events: `track("name", {…})`, after the server confirms the action. Sales go through `trackPurchase(order)` only.
+  **Children:** never send a name, email, phone, birth date, gender, user id or under-18 status; ads consent stays denied.
 
 ### Roles
 - `User.role` is `STUDENT | ADMIN` (default STUDENT). Admins have `adminLevel`

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormError } from "@/components/auth/form-bits";
 import { useMe } from "@/components/site/account-menu";
+import { track } from "@/lib/analytics";
 import { ApiError, apiJson } from "@/lib/api";
 import { CONTACT_TOPICS, ContactTopic, ContactValues, contactSchema, MESSAGE_MAX, TOPIC_PLACEHOLDER, toPayload, topicFromKey } from "@/lib/contact";
 import { cn } from "@/lib/utils";
@@ -76,6 +77,7 @@ export function ContactForm({ email }: { email: string }) {
     setServerError(null);
     try {
       await apiJson("/api/content/contact", { method: "POST", json: toPayload(values) });
+      track("contact_submit", { topic: values.topic });
       setSent(values.name.split(" ")[0]);
       reset({ name: values.name, email: values.email, phone: values.phone, topic: "" as ContactTopic, message: "", website: "" });
     } catch (err) {

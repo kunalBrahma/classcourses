@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckIcon, CoinsIcon, CopyIcon, GiftIcon, Share2Icon, UsersIcon } from "lucide-react";
 import { useRequireSignIn } from "@/components/site/account-menu";
+import { track } from "@/lib/analytics";
 import { ApiError, apiJson } from "@/lib/api";
 import { deviceId, referralLink } from "@/lib/referral";
 import { cn } from "@/lib/utils";
@@ -62,6 +63,7 @@ export function ReferView() {
     try {
       await navigator.clipboard.writeText(what === "link" ? link : data.code!);
       setCopied(what);
+      track("share", { method: `copy_${what}`, content_type: "referral" });
       setTimeout(() => setCopied(null), 2000);
     } catch {
       setCopied(null);
@@ -70,6 +72,7 @@ export function ReferView() {
   const share = () =>
     navigator
       .share({ title: "Class Course", text: "Learn every chapter, take quizzes and earn coins on Class Course. Join with my link:", url: link })
+      .then(() => track("share", { method: "share_sheet", content_type: "referral" }))
       .catch(() => undefined);
 
   return (

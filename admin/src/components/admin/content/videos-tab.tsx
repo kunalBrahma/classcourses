@@ -27,22 +27,22 @@ const withUrl = (form: VideoForm, url: string): VideoForm => {
   return { ...form, url, format: link && !form.formatTouched ? (link.isShort ? "SHORT" : "LANDSCAPE") : form.format };
 };
 
-export function VideosTab({ chapterId, videos, setVideos, onChanged }: {
-  chapterId: string;
-  videos: Video[];
-  setVideos: (v: Video[]) => void;
-  onChanged: () => void;
+// Adding, used by the chapter's Videos tab and by Admin → Videos (which puts the
+// chapter picker in `children`; until a chapter is chosen nothing can be added).
+export function AddVideoCard({ chapterId, onAdded, description, children }: {
+  chapterId: string | null;
+  onAdded: () => void;
+  description: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   const id = useId();
-  const confirm = useConfirm();
   const [form, setForm] = useState<VideoForm>(EMPTY);
   const [busy, setBusy] = useState(false);
-  const [editing, setEditing] = useState<Video | null>(null);
-  const [watching, setWatching] = useState<Video | null>(null);
   const link = parseYouTubeLink(form.url);
 
   const add = async (e: FormEvent) => {
     e.preventDefault();
+    if (!chapterId) return;
     setBusy(true);
     try {
       await apiJson(`/api/admin/chapters/${chapterId}/videos`, {
@@ -51,7 +51,7 @@ export function VideosTab({ chapterId, videos, setVideos, onChanged }: {
       });
       setForm(EMPTY);
       toast.success("Video added");
-      onChanged();
+      onAdded();
     } catch (err) {
       toast.error((err as ApiError).message);
     } finally {
@@ -59,16 +59,72 @@ export function VideosTab({ chapterId, videos, setVideos, onChanged }: {
     }
   };
 
-  const reorder = async (index: number, direction: -1 | 1) => {
-    const next = move(videos, index, direction);
-    setVideos(next);
-    try {
-      await apiJson(`/api/admin/chapters/${chapterId}/videos/reorder`, { method: "PUT", json: { ids: next.map((v) => v.id) } });
-    } catch (err) {
-      toast.error((err as ApiError).message);
-      onChanged();
-    }
-  };
+  return (
+    <Card className={formCard}>
+      <CardHeader>
+        <CardTitle className="font-heading text-lg">Add a YouTube video</CardTitle>
+        <CardDescription>{description}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={add} className="grid gap-5 md:grid-cols-[1fr_auto]">
+          <div className="grid content-start gap-4">
+            {children}
+            <Field id={`${id}-url`} label="YouTube link">
+              <Input
+                id={`${id}-url`}
+                className={inputClass}
+                value={form.url}
+                onChange={(e) => setForm((f) => withUrl(f, e.target.value))}
+                placeholder="https://youtu.be/… or https://youtube.com/shorts/…"
+                inputMode="url"
+                autoCapitalize="none"
+                aria-invalid={form.url.trim() !== "" && !link}
+                required
+              />
+            </Field>
+            {form.url.trim() !== "" && !link && (
+              <p className="-mt-2 text-sm text-destructive">That doesn&apos;t look like a YouTube link.</p>
+            )}
+            <Field id={`${id}-title`} label="Title">
+              <Input
+                id={`${id}-title`}
+                className={inputClass}
+                value={form.title}
+                onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+                lang="as"
+                required
+              />
+            </Field>
+            <FormatPicker
+              value={form.format}
+              onChange={(format) => setForm((f) => ({ ...f, format, formatTouched: true }))}
+              note={link?.isShort ? "Found a Shorts link, so Short is picked." : undefined}
+            />
+            <div>
+              <Button type="submit" className={pressable} disabled={busy || !link || !chapterId}>
+                {busy ? <Loader2Icon className="animate-spin" /> : <PlusIcon />} Add video
+              </Button>
+            </div>
+          </div>
+          {link && <Thumb youtubeId={link.id} format={form.format} className="hidden md:block" size="lg" />}
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+// The videos, with watch / home page / edit / remove. `onReorder` shows the ↑↓
+// buttons (one chapter's list); `place` adds a line saying where a video is.
+export function VideoList<V extends Video>({ videos, setVideos, onChanged, onReorder, place }: {
+  videos: V[];
+  setVideos: (v: V[]) => void;
+  onChanged: () => void;
+  onReorder?: (index: number, direction: -1 | 1) => void;
+  place?: (v: V) => React.ReactNode;
+}) {
+  const confirm = useConfirm();
+  const [editing, setEditing] = useState<Video | null>(null);
+  const [watching, setWatching] = useState<Video | null>(null);
 
   // Optimistic: flip it now, put it back if the save fails.
   const toggleHome = async (v: Video) => {
@@ -94,66 +150,13 @@ export function VideosTab({ chapterId, videos, setVideos, onChanged }: {
   };
 
   return (
-    <div className="grid gap-6">
-      <Card className={formCard}>
-        <CardHeader>
-          <CardTitle className="font-heading text-lg">Add a YouTube video</CardTitle>
-          <CardDescription>
-            Paste any YouTube link: a normal video, a Short, youtu.be or embed. Students watch it on the chapter page. Tap the house
-            button on a video to also show it in the home page &ldquo;Videos&rdquo; row.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={add} className="grid gap-5 md:grid-cols-[1fr_auto]">
-            <div className="grid content-start gap-4">
-              <Field id={`${id}-url`} label="YouTube link">
-                <Input
-                  id={`${id}-url`}
-                  className={inputClass}
-                  value={form.url}
-                  onChange={(e) => setForm((f) => withUrl(f, e.target.value))}
-                  placeholder="https://youtu.be/… or https://youtube.com/shorts/…"
-                  inputMode="url"
-                  autoCapitalize="none"
-                  aria-invalid={form.url.trim() !== "" && !link}
-                  required
-                />
-              </Field>
-              {form.url.trim() !== "" && !link && (
-                <p className="-mt-2 text-sm text-destructive">That doesn&apos;t look like a YouTube link.</p>
-              )}
-              <Field id={`${id}-title`} label="Title">
-                <Input
-                  id={`${id}-title`}
-                  className={inputClass}
-                  value={form.title}
-                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                  lang="as"
-                  required
-                />
-              </Field>
-              <FormatPicker
-                value={form.format}
-                onChange={(format) => setForm((f) => ({ ...f, format, formatTouched: true }))}
-                note={link?.isShort ? "Found a Shorts link, so Short is picked." : undefined}
-              />
-              <div>
-                <Button type="submit" className={pressable} disabled={busy || !link}>
-                  {busy ? <Loader2Icon className="animate-spin" /> : <PlusIcon />} Add video
-                </Button>
-              </div>
-            </div>
-            {link && <Thumb youtubeId={link.id} format={form.format} className="hidden md:block" size="lg" />}
-          </form>
-        </CardContent>
-      </Card>
-
+    <>
       {videos.length > 0 && (
         <Card className={`${formCard} gap-0 py-0`}>
           <ul className="divide-y">
             {videos.map((v, index) => (
               <li key={v.id} className="flex items-center gap-2 px-2 py-2.5 sm:gap-3 sm:px-4">
-                <ReorderButtons index={index} count={videos.length} onMove={(d) => reorder(index, d)} label={v.title} />
+                {onReorder && <ReorderButtons index={index} count={videos.length} onMove={(d) => onReorder(index, d)} label={v.title} />}
                 <button
                   type="button"
                   onClick={() => setWatching(v)}
@@ -171,6 +174,7 @@ export function VideosTab({ chapterId, videos, setVideos, onChanged }: {
                   <p className="line-clamp-2 text-sm font-medium" lang="as">
                     {v.title}
                   </p>
+                  {place && <div className="mt-0.5 text-xs text-muted-foreground">{place(v)}</div>}
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <FormatBadge format={v.format} />
                     {v.featuredAt && (
@@ -232,6 +236,40 @@ export function VideosTab({ chapterId, videos, setVideos, onChanged }: {
           )}
         </DialogContent>
       </Dialog>
+    </>
+  );
+}
+
+export function VideosTab({ chapterId, videos, setVideos, onChanged }: {
+  chapterId: string;
+  videos: Video[];
+  setVideos: (v: Video[]) => void;
+  onChanged: () => void;
+}) {
+  const reorder = async (index: number, direction: -1 | 1) => {
+    const next = move(videos, index, direction);
+    setVideos(next);
+    try {
+      await apiJson(`/api/admin/chapters/${chapterId}/videos/reorder`, { method: "PUT", json: { ids: next.map((v) => v.id) } });
+    } catch (err) {
+      toast.error((err as ApiError).message);
+      onChanged();
+    }
+  };
+
+  return (
+    <div className="grid gap-6">
+      <AddVideoCard
+        chapterId={chapterId}
+        onAdded={onChanged}
+        description={
+          <>
+            Paste any YouTube link: a normal video, a Short, youtu.be or embed. Students watch it on the chapter page. Tap the house
+            button on a video to also show it in the home page &ldquo;Videos&rdquo; row.
+          </>
+        }
+      />
+      <VideoList videos={videos} setVideos={setVideos} onChanged={onChanged} onReorder={reorder} />
     </div>
   );
 }

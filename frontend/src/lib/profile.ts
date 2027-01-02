@@ -49,7 +49,7 @@ export const birthYears = (now = new Date()) => {
   return Array.from({ length: 98 }, (_, i) => String(last - i));
 };
 
-// The first problem, in plain words, or null. Phone is optional.
+// The first problem, in plain words, or null.
 export const draftProblem = (d: ProfileDraft, { needDob = true } = {}): string | null => {
   if (!d.gender) return "Please choose male, female or other (it picks your avatar).";
   if (!d.classLevelId) return "Please choose your class.";
@@ -59,7 +59,8 @@ export const draftProblem = (d: ProfileDraft, { needDob = true } = {}): string |
     const date = new Date(Date.UTC(Number(d.year), Number(d.month) - 1, Number(d.day)));
     if (date.getUTCDate() !== Number(d.day)) return `${MONTHS[Number(d.month) - 1]} ${d.year} doesn't have a day ${d.day}. Please check the date.`;
   }
-  if (d.phone.trim() && !validPhone(d.phone)) return "Enter a 10-digit mobile number, e.g. 98765 43210, or leave it empty.";
+  if (!d.phone.trim()) return "Please enter your mobile number.";
+  if (!validPhone(d.phone)) return "Enter a 10-digit mobile number, e.g. 98765 43210.";
   return null;
 };
 

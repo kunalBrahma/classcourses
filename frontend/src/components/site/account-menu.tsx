@@ -25,7 +25,7 @@ export interface Me {
   dateOfBirth: string | null; // "YYYY-MM-DD"
   isMinor: boolean | null;
   profileComplete: boolean;
-  missingProfile: ("classLevel" | "district" | "dateOfBirth" | "gender")[];
+  missingProfile: ("classLevel" | "district" | "dateOfBirth" | "gender" | "phone")[];
   // Picks the avatar; null for older accounts until /welcome
   gender: Gender | null;
   // Quizzes, coins and purchases need a date of birth, and a parent's consent

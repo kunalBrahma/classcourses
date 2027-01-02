@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookOpenIcon, FileTextIcon, GraduationCapIcon, LanguagesIcon, Loader2Icon, SearchIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { trackSearch } from "@/lib/analytics";
 import { ApiError, publicJson } from "@/lib/api";
 
 type ResultType = "medium" | "class" | "subject" | "chapter";
@@ -50,6 +51,14 @@ export function SearchSheet({ open, onOpenChange, returnFocus }: { open: boolean
       controller.abort();
     };
   }, [q]);
+
+  // Measured once the student stops typing, not for every few letters
+  useEffect(() => {
+    if (!state.results) return;
+    const count = state.results.length;
+    const timer = setTimeout(() => trackSearch(state.q, count), 1500);
+    return () => clearTimeout(timer);
+  }, [state]);
 
   // Only show what belongs to the text in the box (no flash of old results).
   const current = q.length >= 2 && state.q === q ? state : null;

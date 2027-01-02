@@ -8,6 +8,7 @@ import {
   deleteVideo,
   getChapterContentAdmin,
   importQuestions,
+  listVideosAdmin,
   reorderQuestions,
   reorderVideos,
   updateQuestion,
@@ -37,6 +38,7 @@ router.patch("/questions/:id", validateBody(updateQuestionSchema), updateQuestio
 router.delete("/questions/:id", deleteQuestion);
 
 // Videos
+router.get("/videos", listVideosAdmin);
 router.post("/chapters/:chapterId/videos", validateBody(createVideoSchema), createVideo);
 router.put("/chapters/:chapterId/videos/reorder", validateBody(reorderVideosSchema), reorderVideos);
 router.patch("/videos/:id", validateBody(updateVideoSchema), updateVideo);

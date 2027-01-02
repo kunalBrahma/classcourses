@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { track } from "@/lib/analytics";
 import { Loader2Icon } from "lucide-react";
 import { FormError } from "@/components/auth/form-bits";
 import { forgetReferral, referralFields } from "@/lib/referral";
@@ -82,12 +83,14 @@ export function GoogleButton({ next }: { next: string }) {
     onCredential = async (credential) => {
       setError(null);
       try {
-        const data = await publicJson<{ accessToken: string; refreshToken: string }>("/api/auth/google", {
+        const data = await publicJson<{ accessToken: string; refreshToken: string; user: { createdAt: string } }>("/api/auth/google", {
           method: "POST",
           json: { credential, ...referralFields() },
         });
         setTokens(data.accessToken, data.refreshToken);
         forgetReferral();
+        // The same button signs up and signs in: an account made just now is new
+        track(Date.now() - Date.parse(data.user.createdAt) < 2 * 60_000 ? "sign_up" : "login", { method: "google" });
         router.push(await whereAfterSignIn(next));
         router.refresh();
       } catch (err) {

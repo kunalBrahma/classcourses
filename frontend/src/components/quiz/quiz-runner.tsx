@@ -9,7 +9,7 @@ import { QuestionFigure } from "@/components/chapter/question-figure";
 import { announceCoinsChanged, useRequireSignIn } from "@/components/site/account-menu";
 import { ApiError, apiJson } from "@/lib/api";
 import { getAccessToken } from "@/lib/auth";
-import { AnswerResult, Attempt, attemptLabel, chapterHrefOf, isFinished, OpenQuestion, pauseOnLeave, quizHref, ReviewItem, startQuiz } from "@/lib/quiz";
+import { AnswerResult, Attempt, attemptLabel, chapterHrefOf, isFinished, OpenQuestion, pauseOnLeave, quizHref, ReviewItem, startQuiz, trackQuizFinished } from "@/lib/quiz";
 import { cn } from "@/lib/utils";
 
 const LETTERS = "ABCDEF";
@@ -112,6 +112,7 @@ export function QuizRunner({ coinRule, coinValidityDays }: { coinRule: CoinRule;
       const result = await apiJson<AnswerResult>(`/api/quiz/attempts/${attemptId}/answer`, { method: "POST", json: { optionIndex: chosen } });
       setFeedback({ result, chosen, question });
       setAttempt(result.attempt);
+      if (isFinished(result.attempt)) trackQuizFinished(result.attempt);
     });
   };
 

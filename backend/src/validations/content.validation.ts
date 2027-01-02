@@ -57,6 +57,11 @@ export const createVideoSchema = z.object({
   featured: z.boolean().optional(),
 });
 export const updateVideoSchema = createVideoSchema.partial();
+// Admin → Videos: every video, newest first.
+export const listVideosQuery = z.object({
+  q: z.string().trim().max(100).default(""),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+});
 export const reorderVideosSchema = z.object({ ids: z.array(z.string().uuid()).min(1).max(200) });
 
 export const IMAGE_TYPES = {

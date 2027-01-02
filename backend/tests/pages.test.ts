@@ -71,7 +71,7 @@ describe("publishing & live tokens", () => {
     // Public (no secrets), so the footer can show it
     expect((await api().get("/api/settings/public")).body.settings.operator).toMatchObject({
       address: "New Road, Nagaon, Assam",
-      grievanceEmail: "mrajaharulahmed.business@gmail.com",
+      grievanceEmail: "grievanceofficer@myclasscourse.in",
     });
     expect((await put("/api/admin/settings/operator", { grievanceEmail: "not-an-email" })).status).toBe(400);
     await api().delete("/api/admin/settings/operator").set("Authorization", admin);

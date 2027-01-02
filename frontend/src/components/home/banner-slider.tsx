@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { Banner } from "@/lib/server-api";
+import { picture, WIDE } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
 const AUTO_ADVANCE_MS = 5000;
@@ -12,21 +13,23 @@ const AUTO_ADVANCE_MS = 5000;
 // stored sizes reserve its space before it loads. Never add object-cover or a fixed
 // height here. Phones get the phone picture when there is one.
 function BannerPicture({ banner, first }: { banner: Banner; first: boolean }) {
+  const main = picture(banner.imageUrl, WIDE);
+  const phone = banner.mobileImageUrl ? picture(banner.mobileImageUrl, WIDE.filter((w) => w <= 1080)) : null;
   return (
     <picture>
-      {banner.mobileImageUrl && (
+      {phone && (
         <source
           media="(max-width: 639px)"
-          srcSet={banner.mobileImageUrl}
+          srcSet={phone.srcSet ?? phone.src}
+          sizes="calc(100vw - 32px)"
           width={banner.mobileWidth ?? undefined}
           height={banner.mobileHeight ?? undefined}
         />
       )}
-      {/* A plain img: admin upload on the public bucket, already resized in the admin. */}
+      {/* A plain img inside <picture> (phone version); resized by lib/images.ts. */}
       <img
-        src={banner.imageUrl}
-        srcSet={banner.imageSmallUrl === banner.imageUrl ? undefined : `${banner.imageSmallUrl} 960w, ${banner.imageUrl} ${banner.width}w`}
-        sizes="(min-width: 1280px) 1216px, 100vw"
+        {...main}
+        sizes="(min-width: 1280px) 1216px, calc(100vw - 32px)"
         width={banner.width}
         height={banner.height}
         // No description: a link still needs a name; a plain picture is just decoration.

@@ -18,8 +18,8 @@ import { ADULT_AGE_YEARS } from "../services/profile.service";
 import { completeProfileWhere, GENDERS, incompleteProfileWhere, profileStatus } from "../services/profile.service";
 
 // Shapes a user row for the admin: date of birth as "YYYY-MM-DD", age, under 18,
-// and whether the profile (class, district, date of birth, gender) is complete.
-const withProfile = <T extends { classLevelId: string | null; districtId: string | null; dateOfBirth: Date | null; gender: Gender | null }>(u: T) => {
+// and whether the profile (class, district, date of birth, gender, phone) is complete.
+const withProfile = <T extends { classLevelId: string | null; districtId: string | null; dateOfBirth: Date | null; gender: Gender | null; phone: string | null }>(u: T) => {
   const { dateOfBirth: _dob, ...rest } = u;
   return { ...rest, ...profileStatus(u) };
 };

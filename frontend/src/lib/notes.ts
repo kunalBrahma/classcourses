@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { apiJson } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { getAccessToken, subscribeAuth } from "@/lib/auth";
 
 // Shapes from /api/notes and /api/payments (backend order.service.ts).
@@ -41,6 +42,7 @@ export interface OrderView {
   amountPaise: number;
   coinsUsed: number;
   provider?: "cashfree" | "razorpay";
+  note?: { id: string; title: string };
 }
 
 // What the server sends to open the gateway's payment window (Cashfree at
@@ -97,8 +99,9 @@ export function useOwnedNotes() {
 
 // ---- Download: a short-lived signed link from the private bucket
 
-export const downloadNote = async (noteId: string) => {
-  const { url } = await apiJson<{ url: string }>(`/api/notes/${noteId}/download`);
+export const downloadNote = async (note: Pick<NoteItem, "id" | "title" | "isFree">) => {
+  const { url } = await apiJson<{ url: string }>(`/api/notes/${note.id}/download`);
+  track("note_download", { item_id: note.id, item_name: note.title, free: note.isFree });
   window.location.assign(url);
 };
 

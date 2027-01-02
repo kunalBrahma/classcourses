@@ -73,7 +73,7 @@ function GenderPicker({ value, onChange }: { value: Gender | ""; onChange: (g: G
   );
 }
 
-// Gender, class, district, date of birth and (optional) mobile number. Used by the
+// Gender, class, district, date of birth and mobile number. Used by the
 // sign-up form and "complete your profile". `dobLocked`: the date of birth is
 // already saved and can only be corrected through the Helpline.
 export function ProfileFields({ value, onChange, options, dobLocked = false, showPhone = true }: {
@@ -156,7 +156,7 @@ export function ProfileFields({ value, onChange, options, dobLocked = false, sho
       {showPhone && (
         <div className="grid gap-2">
           <Label htmlFor={`${id}-phone`} className="text-sm font-semibold">
-            Mobile number <span className="font-normal text-muted-foreground">(optional)</span>
+            Mobile number
           </Label>
           <div className="relative">
             <PhoneIcon className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -172,10 +172,15 @@ export function ProfileFields({ value, onChange, options, dobLocked = false, sho
               onChange={(e) => set({ phone: e.target.value.replace(/[^\d\s+()-]/g, "") })}
               placeholder="98765 43210"
               maxLength={16}
+              required
+              aria-describedby={`${id}-phone-hint`}
               aria-invalid={phoneWrong ? true : undefined}
               className="h-12 rounded-xl pl-[4.75rem] text-base tabular-nums"
             />
           </div>
+          <p id={`${id}-phone-hint`} className={cn("text-xs", phoneWrong ? "text-destructive" : "text-muted-foreground")}>
+            {phoneWrong ? "Enter a 10-digit mobile number." : "We may send study updates to this number on WhatsApp."}
+          </p>
         </div>
       )}
     </>

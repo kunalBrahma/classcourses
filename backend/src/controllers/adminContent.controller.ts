@@ -9,7 +9,7 @@ import { normalizeQuestion, QuestionInput } from "../services/question.service";
 import { parseQuestionImport } from "../services/questionImport.service";
 import { getPublicUrl, getSignedUploadUrl } from "../services/storage.service";
 import { getSetting } from "../services/settings.service";
-import { IMAGE_TYPES } from "../validations/content.validation";
+import { IMAGE_TYPES, listVideosQuery } from "../validations/content.validation";
 
 // Admin management of chapter content: questions (QA + MCQ), bulk import,
 // videos and image uploads. The chapter's About text is edited through
@@ -217,6 +217,37 @@ type VideoBody = { url: string; title: string; format?: VideoFormat; featured?: 
 
 // featured → featuredAt (when it went on the home page); omitted = unchanged.
 const featuredAtFrom = (featured?: boolean) => (featured === undefined ? undefined : featured ? new Date() : null);
+
+const VIDEOS_PER_PAGE = 20;
+
+// Every video on the site, newest first, with where it is (Admin → Videos).
+// `q` matches the video's title or its chapter's.
+export const listVideosAdmin = asyncHandler(async (req: Request, res: Response) => {
+  const { q, page } = listVideosQuery.parse(req.query);
+  const match = { contains: q, mode: "insensitive" as const };
+  const where: Prisma.VideoWhereInput = q ? { OR: [{ title: match }, { chapter: { title: match } }] } : {};
+  const [videos, total] = await Promise.all([
+    prisma.video.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      skip: (page - 1) * VIDEOS_PER_PAGE,
+      take: VIDEOS_PER_PAGE,
+      include: {
+        chapter: {
+          select: {
+            id: true,
+            number: true,
+            title: true,
+            isPublished: true,
+            subject: { select: { id: true, name: true, medium: { select: { name: true } }, classLevel: { select: { name: true } } } },
+          },
+        },
+      },
+    }),
+    prisma.video.count({ where }),
+  ]);
+  res.json({ videos, total, page, totalPages: Math.max(1, Math.ceil(total / VIDEOS_PER_PAGE)) });
+});
 
 export const createVideo = asyncHandler(async (req: Request, res: Response) => {
   const { id: chapterId } = await requireChapter(req.params.chapterId);

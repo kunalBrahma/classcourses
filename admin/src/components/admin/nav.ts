@@ -1,4 +1,4 @@
-import { BadgeIndianRupeeIcon, GiftIcon, BellIcon, HeartIcon, MegaphoneIcon, PenLineIcon, FileTextIcon, HistoryIcon, InboxIcon, ShieldCheckIcon, UserCogIcon, LayoutDashboardIcon, NewspaperIcon, TimerIcon, LibraryBigIcon, ReceiptIndianRupeeIcon, Settings2Icon, UsersIcon, type LucideIcon } from "lucide-react";
+import { BadgeIndianRupeeIcon, GiftIcon, BellIcon, HeartIcon, MegaphoneIcon, PenLineIcon, FileTextIcon, HistoryIcon, InboxIcon, ShieldCheckIcon, UserCogIcon, LayoutDashboardIcon, NewspaperIcon, TimerIcon, LibraryBigIcon, ReceiptIndianRupeeIcon, Settings2Icon, UsersIcon, VideoIcon, type LucideIcon } from "lucide-react";
 
 // Single source for the sidebar and the header breadcrumbs.
 // Each development phase adds its section here (task.md) — only link pages that exist.
@@ -45,6 +45,7 @@ export const NAV: NavGroup[] = [
           { title: "Districts", url: "/catalog/districts", access: "content" },
         ],
       },
+      { title: "Videos", icon: VideoIcon, url: "/videos", access: "content" },
       {
         title: "Quizzes",
         icon: TimerIcon,

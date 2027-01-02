@@ -8,8 +8,8 @@ import { useMe } from "@/components/site/account-menu";
 // signing in/out and password pages, and the about/help/policy pages.
 const OPEN_PATHS = ["/welcome", "/parent-consent", "/consent", "/login", "/register", "/forgot-password", "/reset-password", "/about", "/contact", "/faq", "/privacy", "/terms", "/refund-policy"];
 
-// A signed-in student whose class, district or date of birth is missing
-// (Google sign-ups, accounts from before 6 Nov 2026) is sent to /welcome, and
+// A signed-in student with a detail missing (`profileComplete` from the API:
+// Google sign-ups, accounts from before a question was added) is sent to /welcome, and
 // a student under 18 who hasn't asked a parent yet to /parent-consent, before
 // using the site signed in. Guests and admins are never redirected.
 export function ProfileGate() {

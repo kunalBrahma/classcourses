@@ -11,6 +11,7 @@ import { FormError, SubmitButton } from "@/components/auth/form-bits";
 import { GoogleButton } from "@/components/auth/google-button";
 import { VerifyCodeStep } from "@/components/auth/verify-code";
 import { ApiError, publicJson } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { setTokens } from "@/lib/auth";
 import { ACCOUNT_NOTICE_KEY } from "@/lib/api";
 import { PausedHelp } from "@/components/auth/unlock-code";
@@ -54,6 +55,7 @@ export function LoginForm() {
         json: { email: email.trim(), password },
       });
       setTokens(data.accessToken, data.refreshToken);
+      track("login", { method: "email" });
       try {
         sessionStorage.removeItem(ACCOUNT_NOTICE_KEY);
       } catch {

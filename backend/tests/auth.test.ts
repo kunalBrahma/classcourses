@@ -60,10 +60,12 @@ describe("sign-up email code", () => {
     expect((await signUp("p1@test.local", { phone: "12345" })).status).toBe(400);
     expect((await signUp("p2@test.local", { phone: "5876543210" })).status).toBe(400);
     expect((await signUp("p3@test.local", { name: "" })).status).toBe(400);
-    // Phone is optional (client, 6 Nov 2026): missing or empty = no phone
-    expect((await signUp("p4@test.local", { phone: undefined })).status).toBe(201);
-    expect((await prisma.user.findUnique({ where: { email: "p4@test.local" } }))?.phone).toBeNull();
-    expect((await signUp("p4b@test.local", { phone: "" })).status).toBe(201);
+    // Phone is required (client, 2 Jan 2027; it was optional before)
+    for (const phone of [undefined, "", null]) {
+      const none = await signUp("p4@test.local", { phone });
+      expect(none.status).toBe(400);
+      expect(JSON.stringify(none.body)).toMatch(/mobile number/);
+    }
     expect((await signUp("p5@test.local", { phone: "+91 98765-43210" })).status).toBe(201);
     expect((await prisma.user.findUnique({ where: { email: "p5@test.local" } }))?.phone).toBe("9876543210");
     expect((await signUp("p6@test.local", { phone: "09876543210" })).status).toBe(201);

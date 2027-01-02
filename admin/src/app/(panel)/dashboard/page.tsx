@@ -415,7 +415,7 @@ export default function DashboardPage() {
                   { icon: ListChecksIcon, label: "Chapters", value: data.content.chapters, href: "/catalog/subjects" },
                   { icon: MessageSquareTextIcon, label: "Q&A", value: data.content.qa, href: "/catalog/subjects" },
                   { icon: ListChecksIcon, label: "MCQs", value: data.content.mcq, href: "/catalog/subjects" },
-                  { icon: VideoIcon, label: "Videos", value: data.content.videos, href: "/catalog/subjects" },
+                  { icon: VideoIcon, label: "Videos", value: data.content.videos, href: "/videos" },
                   { icon: FileTextIcon, label: "Notes", value: data.content.notes, href: "/notes" },
                   { icon: CoinsIcon, label: "Custom quizzes", value: data.content.quizzes, href: "/quizzes/manage" },
                 ] as const

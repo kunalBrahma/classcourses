@@ -10,6 +10,7 @@ import { rupees } from "@/components/kit/note-card";
 import { announceCoinsChanged } from "@/components/site/account-menu";
 import { ApiError, apiJson } from "@/lib/api";
 import { announceNotesChanged, CheckoutOptions, downloadNote, loadCashfree, loadRazorpay, NoteItem, OrderView, PriceQuote } from "@/lib/notes";
+import { trackPurchase } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 type Step =
@@ -74,11 +75,14 @@ export function BuyDialog({ note, open, onOpenChange, initialUseCoins = true }: 
     };
   }, [open, loadQuote]);
 
-  const finishPaid = useCallback((refunded = false) => {
+  // The server's order, already PAID (or REFUNDED: they owned the note before)
+  const finishPaid = useCallback((order: OrderView) => {
+    const refunded = order.status === "REFUNDED";
     setStep({ kind: "paid", refunded });
+    if (!refunded) trackPurchase(order, note);
     announceNotesChanged();
     announceCoinsChanged();
-  }, []);
+  }, [note]);
 
   // PENDING: ask the server until the order is PAID.
   useEffect(() => {
@@ -88,19 +92,20 @@ export function BuyDialog({ note, open, onOpenChange, initialUseCoins = true }: 
       tries += 1;
       try {
         // Cashfree: ask the server to ask Cashfree. Razorpay: its webhook updates the order.
-        const order =
+        // While Cashfree is still deciding, its PENDING counts, not our order's own status.
+        const { order, status } =
           step.provider === "cashfree"
-            ? { status: (await apiJson<{ status: OrderView["status"] | "PENDING" }>("/api/payments/verify", { method: "POST", json: { orderId: step.orderId } })).status }
-            : (await apiJson<{ order: OrderView }>(`/api/payments/orders/${step.orderId}`)).order;
-        if (order.status === "PAID" || order.status === "REFUNDED") {
+            ? await apiJson<{ status: OrderView["status"] | "PENDING"; order: OrderView }>("/api/payments/verify", { method: "POST", json: { orderId: step.orderId } })
+            : await apiJson<{ order: OrderView }>(`/api/payments/orders/${step.orderId}`).then((r) => ({ order: r.order, status: r.order.status }));
+        if (status === "PAID" || status === "REFUNDED") {
           clearInterval(timer);
-          finishPaid(order.status === "REFUNDED");
-        } else if (order.status === "CANCELLED" || tries >= POLL_LIMIT) {
+          finishPaid(order);
+        } else if (status === "CANCELLED" || tries >= POLL_LIMIT) {
           clearInterval(timer);
           setStep({
             kind: "error",
             message:
-              order.status === "CANCELLED"
+              status === "CANCELLED"
                 ? "This payment was cancelled. No money was taken."
                 : "Your payment is still being confirmed. If money was taken, the note unlocks on its own within a few minutes. Check My profile → My notes.",
           });
@@ -124,8 +129,8 @@ export function BuyDialog({ note, open, onOpenChange, initialUseCoins = true }: 
   const confirmWithServer = async (orderId: string, cancelledLooksLike: Step) => {
     setStep({ kind: "verifying" });
     try {
-      const result = await apiJson<{ status: "PAID" | "PENDING" | "REFUNDED" }>("/api/payments/verify", { method: "POST", json: { orderId } });
-      if (result.status === "PAID" || result.status === "REFUNDED") finishPaid(result.status === "REFUNDED");
+      const result = await apiJson<{ status: "PAID" | "PENDING" | "REFUNDED"; order: OrderView }>("/api/payments/verify", { method: "POST", json: { orderId } });
+      if (result.status === "PAID" || result.status === "REFUNDED") finishPaid(result.order);
       else setStep(cancelledLooksLike.kind === "closed" ? cancelledLooksLike : { kind: "pending", orderId, provider: "cashfree" });
     } catch (err) {
       setStep({ kind: "error", message: (err as ApiError).message });
@@ -143,7 +148,7 @@ export function BuyDialog({ note, open, onOpenChange, initialUseCoins = true }: 
       });
       if (!checkout) {
         // Coins covered the whole price: the server already granted it.
-        if (order.status === "PAID") finishPaid();
+        if (order.status === "PAID") finishPaid(order);
         else setStep({ kind: "pending", orderId: order.id, provider: order.provider ?? "cashfree" });
         return;
       }
@@ -177,7 +182,7 @@ export function BuyDialog({ note, open, onOpenChange, initialUseCoins = true }: 
               method: "POST",
               json: { orderId: order.id, ...resp },
             });
-            if (result.status === "PAID" || result.status === "REFUNDED") finishPaid(result.status === "REFUNDED");
+            if (result.status === "PAID" || result.status === "REFUNDED") finishPaid(result.order);
             else setStep({ kind: "pending", orderId: order.id, provider: "razorpay" });
           } catch (err) {
             // The webhook may still confirm it: keep checking.
@@ -213,7 +218,7 @@ export function BuyDialog({ note, open, onOpenChange, initialUseCoins = true }: 
   const download = async () => {
     setDownloading(true);
     try {
-      await downloadNote(note.id);
+      await downloadNote(note);
     } catch (err) {
       setStep({ kind: "error", message: (err as ApiError).message });
     } finally {

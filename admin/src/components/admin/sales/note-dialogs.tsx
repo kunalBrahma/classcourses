@@ -31,7 +31,8 @@ function useResetOnOpen<T>(target: T | null, reset: (t: T) => void) {
 }
 
 // ---------------------------------------------------------------------------
-// Medium → Class → Subject → (whole subject | chapter)
+// Medium → Class → Subject → (whole subject | chapter). `chapterOnly`: a chapter
+// must be chosen (Admin → Videos).
 // ---------------------------------------------------------------------------
 
 export interface Attachment {
@@ -39,7 +40,7 @@ export interface Attachment {
   chapterId: string | null;
 }
 
-function AttachPicker({ value, onChange }: { value: Attachment; onChange: (a: Attachment) => void }) {
+export function AttachPicker({ value, onChange, chapterOnly = false }: { value: Attachment; onChange: (a: Attachment) => void; chapterOnly?: boolean }) {
   const id = useId();
   const [mediums, setMediums] = useState<Medium[]>([]);
   const [mediumId, setMediumId] = useState<string>("");
@@ -93,13 +94,13 @@ function AttachPicker({ value, onChange }: { value: Attachment; onChange: (a: At
       <div className="grid gap-1.5">
         <Label htmlFor={`${id}-ch`} className="text-xs text-muted-foreground">Chapter</Label>
         <Select
-          value={value.chapterId ?? WHOLE_SUBJECT}
+          value={value.chapterId ?? (chapterOnly ? "" : WHOLE_SUBJECT)}
           onValueChange={(v) => onChange({ subjectId: value.subjectId, chapterId: v === WHOLE_SUBJECT ? null : v })}
-          disabled={!value.subjectId || !tree}
+          disabled={!value.subjectId || !tree || (chapterOnly && !tree.chapters.length)}
         >
-          <SelectTrigger id={`${id}-ch`} className="h-10 w-full"><SelectValue /></SelectTrigger>
+          <SelectTrigger id={`${id}-ch`} className="h-10 w-full"><SelectValue placeholder={value.subjectId && tree && !tree.chapters.length ? "No chapters" : "Choose chapter"} /></SelectTrigger>
           <SelectContent>
-            <SelectItem value={WHOLE_SUBJECT}>Whole subject</SelectItem>
+            {!chapterOnly && <SelectItem value={WHOLE_SUBJECT}>Whole subject</SelectItem>}
             {tree?.chapters.map((c) => <SelectItem key={c.id} value={c.id}>{c.number}. {c.title}</SelectItem>)}
           </SelectContent>
         </Select>

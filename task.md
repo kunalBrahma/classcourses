@@ -672,6 +672,14 @@ look. Tick both places as you go. Each step: build, then check at 360/390 and
 ## Client update of 6 Nov 2026
 The new requirements PDF is tracked phase by phase in **`task-client-update.md`** (Phases 7–15).
 
+## Client update of 2 Jan 2027
+- [x] Mobile number required at sign-up and in the profile; older accounts add it once at `/welcome`
+- [x] Name can be changed in the form after Google sign-in and later from Edit profile
+- [x] Admin menu: Videos page (add a video to any chapter, list and search all videos)
+- [x] Home page announcements: big, uncropped picture
+- [ ] Extra scope, quoted in `docs/quotation/` (build only after written approval): student login report, PDF covers +
+  3-second popup, refer code changes, tables in the blog editor, custom "More to Explore" cards, WhatsApp sending
+
 ## Waiting on client
 | # | Item | Who |
 |---|---|---|
@@ -712,3 +720,5 @@ The new requirements PDF is tracked phase by phase in **`task-client-update.md`*
 | 35 | **New:** Which news sources to list (the mock includes Al Jazeera, international news for children). The admin can edit the list. | Client |
 | 36 | **New:** The mock is light only. Keep a dark mode (warm brown) or drop it? Default: keep it. | Client |
 | 37 | **New:** Confirm "3D" = accents (layered shadows, gradients, 3D coin, pressable buttons) as in the mock, not a full 3D style. This would close #12. | Client |
+| 38 | **New (2 Jan 2027):** Google Analytics is built. The Privacy Policy (§9 "only essential cookies") must disclose it before it goes live, and the owner/lawyer should confirm it for under-18s (DPDP Act). In GA: switch OFF user-provided data collection; keep "browser history events" ON. | Client (legal) |
+| 39 | **New (2 Jan 2027):** The Privacy Policy (§1) says twice that a phone number is optional. It is now required and may be used for WhatsApp updates, so the client must approve new wording before this goes live. WhatsApp messages to under-18s need the parent's permission (DPDP Act). | Client / lawyer |

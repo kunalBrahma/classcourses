@@ -3,6 +3,7 @@
 import { Fragment, useState } from "react";
 import { CheckIcon, Loader2Icon, RotateCcwIcon, XIcon } from "lucide-react";
 import { DifficultyBadge } from "@/components/chapter/difficulty-badge";
+import { track } from "@/lib/analytics";
 import { ApiError, publicJson } from "@/lib/api";
 import type { McqItem } from "@/lib/server-api";
 import { QuestionFigure } from "@/components/chapter/question-figure";
@@ -37,6 +38,7 @@ function Mcq({ item, index }: { item: McqItem; index: number }) {
         },
       );
       setResult({ ...r, picked: optionIndex });
+      track("mcq_answer", { correct: r.correct });
     } catch (err) {
       setError((err as ApiError).message);
     } finally {

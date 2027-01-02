@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DownloadIcon, Loader2Icon, LockIcon } from "lucide-react";
 import dynamic from "next/dynamic";
+import { trackCheckout } from "@/lib/analytics";
 import { ApiError } from "@/lib/api";
 import { downloadNote, NoteItem, useOwnedNotes } from "@/lib/notes";
 
@@ -34,12 +35,17 @@ export function NoteActions({ note }: { note: NoteItem }) {
     setBusy(true);
     setError(null);
     try {
-      await downloadNote(note.id);
+      await downloadNote(note);
     } catch (err) {
       setError((err as ApiError).message);
     } finally {
       setBusy(false);
     }
+  };
+
+  const buy = (coins: boolean) => {
+    setBuying({ coins });
+    trackCheckout(note, note.pricePaise);
   };
 
   return (
@@ -52,7 +58,7 @@ export function NoteActions({ note }: { note: NoteItem }) {
         <div className="flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
-            onClick={() => setBuying({ coins: true })}
+            onClick={() => buy(true)}
             disabled={owned === null}
             className="inline-flex min-h-11 items-center rounded-[12px] border-2 border-brand-amber px-3 text-sm font-bold text-brand-amber-text hover:bg-accent disabled:opacity-60"
           >
@@ -60,7 +66,7 @@ export function NoteActions({ note }: { note: NoteItem }) {
           </button>
           <button
             type="button"
-            onClick={() => setBuying({ coins: false })}
+            onClick={() => buy(false)}
             disabled={owned === null}
             className="press-3d inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-1.5 text-center font-bold leading-tight disabled:opacity-60"
           >
